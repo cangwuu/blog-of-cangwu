@@ -1163,27 +1163,6 @@ html[data-theme="dark"] .when-dark {
   color: var(--accent-strong);
 }
 
-.back-link {
-  margin-top: 34px;
-  font-size: 14px;
-}
-
-.back-link a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-mute);
-}
-
-.back-link a:hover {
-  color: var(--accent-strong);
-}
-
-.back-link svg {
-  width: 15px;
-  height: 15px;
-}
-
 .post-list .post-card:last-child {
   margin-bottom: 0;
 }
@@ -1941,3 +1920,278 @@ html[data-theme="dark"] .friend-avatar-ph {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
 }
+
+/* ---------------- 2D / 3D 视图 ---------------- */
+
+.view-btn {
+  padding: 0 9px;
+}
+
+.view-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+html[data-view="3d"] .view-btn {
+  color: var(--accent-strong);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* 2D 模式下 ring 只是透明包装，不参与布局 */
+.ring3d {
+  display: contents;
+}
+
+.post-grid.is-3d {
+  position: relative;
+  height: 470px;
+  margin-bottom: 6px;
+  perspective: 1300px;
+  perspective-origin: 50% 50%;
+}
+
+.post-grid.is-3d .ring3d {
+  display: block;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(-560px);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.post-grid.is-3d .ring3d:active {
+  cursor: grabbing;
+}
+
+.post-grid.is-3d .post-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 280px;
+  margin: 0 0 0 -140px;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.3, 1), opacity 0.5s ease, filter 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.post-grid.is-3d .card-body {
+  padding: 16px 18px 15px;
+}
+
+.post-grid.is-3d .card-title {
+  font-size: 17px;
+}
+
+.post-grid.is-3d .card-excerpt {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.post-grid.is-3d .card-meta {
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+
+/* HUD 外壳：四角框 + 扫描线 + 底部状态条 */
+.hud3d {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.hud3d[hidden] {
+  display: none;
+}
+
+.hud-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 1px solid color-mix(in srgb, #39c5bb 55%, transparent);
+  opacity: 0.75;
+}
+
+.hud-corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.hud-corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.hud-corner.bl { bottom: 34px; left: 0; border-right: 0; border-top: 0; }
+.hud-corner.br { bottom: 34px; right: 0; border-left: 0; border-top: 0; }
+
+.hud-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(57, 197, 187, 0.07) 0 1px, transparent 1px 3px);
+  opacity: 0.55;
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.hud-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+
+.hud-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #39c5bb;
+}
+
+.hud-live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #39c5bb;
+  box-shadow: 0 0 9px #39c5bb;
+  animation: hudPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes hudPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.hud-tip {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-family: inherit;
+  font-size: 11.5px;
+}
+
+.hud-count,
+.hud-time {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-live::before { animation: none; }
+}
+
+@media (max-width: 1023px) {
+  .post-grid.is-3d {
+    height: auto;
+    perspective: none;
+  }
+
+  .post-grid.is-3d .ring3d {
+    display: contents;
+    transform: none;
+  }
+
+  .stage-decor {
+    display: none;
+  }
+
+  /* 窄屏强行回退成普通的纵向卡片流 */
+  .post-grid.is-3d .post-card {
+    position: static;
+    width: auto;
+    margin: 0 0 18px;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    pointer-events: auto !important;
+  }
+
+  .view-btn {
+    display: none;
+  }
+}
+
+/* 文章页返回按钮 */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding: 7px 15px 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.16s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.back-link:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--surface);
+  transform: translateX(-2px);
+}
+
+.back-link:active {
+  transform: translateY(0);
+}
+
+/* 3D 时收紧 hero，把卡片环提到第一屏 */
+html[data-view="3d"] .hero {
+  display: none;
+}
+
+html[data-view="3d"] .section-head {
+  margin-top: 26px;
+}
+
+html[data-view="3d"] .post-grid.is-3d {
+  height: 400px;
+  margin: 4px 0 44px;
+}
+
+html[data-view="3d"] .hud-bar {
+  bottom: -34px;
+}
+
+/* 页面进出动画（2D 与 3D 各一套） */
+@keyframes fxIn2d {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fxOut2d {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0; transform: translateY(-26px) scale(0.985); filter: blur(3px); }
+}
+
+@keyframes fxIn3dWall {
+  from { opacity: 0; transform: scale(0.9) rotateX(4deg); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes fxOut3dWall {
+  to { opacity: 0; transform: scale(1.12); filter: blur(10px); }
+}
+
+html.fx-enter header { animation: fxIn2d 0.45s ease both; }
+html.fx-enter #main,
+html.fx-enter .hero { animation: fxIn2d 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html.fx-leave #main,
+html.fx-leave .hero { animation: fxOut2d 0.36s cubic-bezier(0.4, 0, 0.9, 0.4) forwards; }
+
+html.fx-leave body { pointer-events: none; }
+
+html[data-view="3d"].fx-enter .post-grid.is-3d { animation: fxIn3dWall 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html[data-view="3d"].fx-leave-3d .post-grid.is-3d { animation: fxOut3dWall 0.34s ease forwards; }

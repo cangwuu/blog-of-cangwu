@@ -390,4 +390,262 @@
       kick();
     }, { passive: true });
   })();
+
+  /* ---------- 2D / 3D 视图切换 ---------- */
+  (function viewMode() {
+    var grid = document.querySelector('.post-grid');
+    var toggle = document.getElementById('view-toggle');
+    if (!grid || !toggle) return;
+
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.post-card'));
+    if (cards.length < 2) { toggle.hidden = true; return; }
+
+    var KEY = 'view3d';
+    var RING = 620;
+    var STEP = 360 / cards.length;
+    var current = 0;
+    var on = false;
+
+    var ring = document.createElement('div');
+    ring.className = 'ring3d';
+    ring.setAttribute('tabindex', '0');
+    ring.setAttribute('role', 'group');
+    ring.setAttribute('aria-label', '文章列表，可用左右方向键旋转');
+    grid.appendChild(ring);
+    cards.forEach(function (c) { ring.appendChild(c); });
+
+    // 3D 模式下叠一层 HUD：四角框、扫描线、底部状态条
+    var hud = document.createElement('div');
+    hud.className = 'hud3d';
+    hud.setAttribute('aria-hidden', 'true');
+    hud.innerHTML =
+      '<i class="hud-corner tl"></i><i class="hud-corner tr"></i>' +
+      '<i class="hud-corner bl"></i><i class="hud-corner br"></i>' +
+      '<i class="hud-scan"></i>' +
+      '<div class="hud-bar">' +
+      '<span class="hud-live">RING ACTIVE</span>' +
+      '<span class="hud-count">' + cards.length + ' POSTS</span>' +
+      '<span class="hud-tip">滚轮 / 拖动 / ← → 旋转，点正面那张打开</span>' +
+      '<span class="hud-time">--:--:--</span>' +
+      '</div>';
+    hud.hidden = true;
+    grid.parentNode.insertBefore(hud, grid.nextSibling);
+
+    var hudTime = hud.querySelector('.hud-time');
+    var hudTimer = null;
+    function tickClock() {
+      if (!hudTime) return;
+      var d = new Date();
+      hudTime.textContent = ('0' + d.getHours()).slice(-2) + ':' +
+        ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+    }
+
+    function layout() {
+      cards.forEach(function (card, i) {
+        var a = (i - current) * STEP;
+        var norm = ((a % 360) + 540) % 360 - 180;
+        var back = Math.abs(norm) > 100;
+        card.style.transform =
+          'translateY(-50%) rotateY(' + a + 'deg) translateZ(' + RING + 'px) rotateY(' + -a + 'deg)';
+        card.style.opacity = back ? '0.22' : (1 - Math.min(Math.abs(norm) / 140, 1) * 0.5).toFixed(2);
+        card.style.filter = back ? 'saturate(0.35) brightness(0.8)' : 'none';
+        card.style.zIndex = String(120 - Math.round(Math.abs(norm)));
+        card.style.pointerEvents = back ? 'none' : 'auto';
+      });
+    }
+
+    function step(dir) {
+      current = (current + dir + cards.length) % cards.length;
+      layout();
+    }
+
+    // 点侧面的卡片先把它转到正面，点正面的才进文章
+    grid.addEventListener('click', function (e) {
+      if (!on) return;
+      var card = e.target && e.target.closest ? e.target.closest('.post-card') : null;
+      if (!card) return;
+      var idx = cards.indexOf(card);
+      if (idx !== -1 && idx !== current) {
+        e.preventDefault();
+        current = idx;
+        layout();
+      }
+    }, true);
+
+    var wheelLock = 0;
+    grid.addEventListener('wheel', function (e) {
+      if (!on) return;
+      var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(d) < 12) return;
+      e.preventDefault();
+      var t = Date.now();
+      if (t - wheelLock < 260) return;
+      wheelLock = t;
+      step(d > 0 ? 1 : -1);
+    }, { passive: false });
+
+    var dragX = 0;
+    var dragging = false;
+    grid.addEventListener('pointerdown', function (e) {
+      if (!on || e.button !== 0) return;
+      dragging = true;
+      dragX = e.clientX;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - dragX;
+      if (Math.abs(dx) > 70) {
+        step(dx < 0 ? 1 : -1);
+        dragX = e.clientX;
+      }
+    });
+    window.addEventListener('pointerup', function () { dragging = false; });
+
+    grid.addEventListener('keydown', function (e) {
+      if (!on) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    });
+
+    // 轻微的鼠标视差，让整面墙跟着动
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    grid.addEventListener('pointermove', function (e) {
+      if (!on || reduceMotion) return;
+      var r = grid.getBoundingClientRect();
+      var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+      var ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+      ring.style.transform =
+        'translateZ(-' + RING + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+    }, { passive: true });
+
+    grid.addEventListener('pointerleave', function () {
+      if (!on) return;
+      ring.style.transform = 'translateZ(-' + RING + 'px)';
+    });
+
+    function setView(want, persist) {
+      on = want;
+      document.documentElement.dataset.view = on ? '3d' : '2d';
+      grid.classList.toggle('is-3d', on);
+      hud.hidden = !on;
+      if (on) {
+        tickClock();
+        if (!hudTimer) hudTimer = setInterval(tickClock, 1000);
+      } else if (hudTimer) {
+        clearInterval(hudTimer);
+        hudTimer = null;
+      }
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.setAttribute('aria-label', on ? '切换到 2D 视图' : '切换到 3D 视图');
+      toggle.title = on ? '切回 2D' : '切换到 3D';
+      var tag = toggle.querySelector('.view-tag');
+      if (tag) tag.textContent = on ? '2D' : '3D';
+      if (on) {
+        ring.style.transform = 'translateZ(-' + RING + 'px)';
+        layout();
+      } else {
+        ring.style.transform = '';
+        cards.forEach(function (c) {
+          c.style.transform = '';
+          c.style.opacity = '';
+          c.style.filter = '';
+          c.style.zIndex = '';
+          c.style.pointerEvents = '';
+          c.style.marginTop = '';
+        });
+      }
+      if (persist) {
+        try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (err) {}
+      }
+    }
+
+    toggle.addEventListener('click', function () { setView(!on, true); });
+
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (err) {}
+    if (saved === '1' && window.matchMedia('(min-width: 1024px)').matches) setView(true, false);
+  })();
+
+  /* ---------- 页面进出动画 ---------- */
+  (function pageFx() {
+    var rootEl = document.documentElement;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+
+    requestAnimationFrame(function () {
+      rootEl.classList.add('fx-enter');
+      setTimeout(function () { rootEl.classList.remove('fx-enter'); }, 900);
+    });
+
+    var leaving = false;
+
+    // 从 bfcache 回来时把残留状态清干净，否则整页会是透明的
+    window.addEventListener('pageshow', function () {
+      leaving = false;
+      rootEl.classList.remove('fx-enter', 'fx-leave', 'fx-leave-3d');
+      if (document.getAnimations) {
+        document.getAnimations().forEach(function (a) { a.cancel(); });
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (leaving || e.defaultPrevented) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      if (a.target && a.target !== '_self') return;
+      if (a.origin !== location.origin) return;
+      var href = a.getAttribute('href') || '';
+      if (!href || href.charAt(0) === '#' || href.indexOf('mailto:') === 0) return;
+
+      leaving = true;
+      e.preventDefault();
+
+      var isBack = a.hasAttribute('data-back');
+      var go = function () {
+        if (isBack && document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) {
+          history.back();
+        } else {
+          location.href = a.href;
+        }
+      };
+
+      // 用 Web Animations 直接驱动，不依赖 class 与样式表时序，保证一定看得到
+      var target = a.classList.contains('post-card')
+        ? document.querySelector('.post-grid.is-3d')
+        : document.getElementById('main');
+
+      if (rootEl.dataset.view === '3d' && target && target.animate) {
+        target.animate(
+          [
+            { opacity: 1, transform: 'none', filter: 'none' },
+            { opacity: 0, transform: 'scale(1.12)', filter: 'blur(10px)' }
+          ],
+          { duration: 330, easing: 'ease-in', fill: 'forwards' }
+        );
+        setTimeout(go, 350);
+        return;
+      }
+
+      if (target && target.animate) {
+        target.animate(
+          [
+            { opacity: 1, transform: 'none', filter: 'none' },
+            { opacity: 0, transform: 'translateY(-26px) scale(0.985)', filter: 'blur(3px)' }
+          ],
+          { duration: 320, easing: 'cubic-bezier(0.4,0,0.9,0.4)', fill: 'forwards' }
+        );
+        setTimeout(go, 340);
+        return;
+      }
+
+      rootEl.classList.add('fx-leave');
+      setTimeout(go, 380);
+    });
+  })();
+
+  // 从 bfcache 回来时把残留的过渡状态清掉
+  window.addEventListener('pageshow', function () {
+    document.documentElement.classList.remove('fx-enter', 'fx-leave', 'fx-leave-3d');
+  });
 })();

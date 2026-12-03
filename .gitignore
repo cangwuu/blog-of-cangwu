@@ -19,6 +19,9 @@ _*.mjs
 _*.md
 _*.txt
 _*.py
+_*.png
+_*.jpg
+_preview/
 
 # 手机/相机原图，只保留处理后的 avatar.jpg
 assets/IMG_*.jpg

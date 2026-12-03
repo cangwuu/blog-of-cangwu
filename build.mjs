@@ -241,6 +241,7 @@ ${tagCloud}`;
     path: page === 1 ? '/' : `/page/${page}/`,
     bodyClass: 'page-home',
     content,
+    viewToggle: true,
   }));
 }
 
@@ -277,6 +278,7 @@ for (const post of posts) {
 
   const content = `<div class="container post-layout">
   <article class="post">
+    <a class="back-link" href="/" data-back>← 返回</a>
     ${post.cover ? `<img class="post-cover" src="${esc(post.cover)}" alt="" width="900" height="375" loading="eager" decoding="async">` : ''}
     <header class="post-header">
       ${post.tags.length ? `<div class="post-tags">${post.tags.map((t) => `<a class="tag tag-sm" href="/tags/${encodeURIComponent(t)}/">${esc(t)}</a>`).join('')}</div>` : ''}
@@ -389,6 +391,7 @@ if (fs.existsSync(pagesDir)) {
     const { html, toc } = renderMarkdown(body);
     const content = `<div class="container post-layout">
   <article class="post">
+    <a class="back-link" href="/" data-back>← 返回</a>
     <header class="post-header">
       <h1 class="post-title">${esc(data.title || slug)}</h1>
       ${data.subtitle ? `<p class="post-excerpt">${esc(data.subtitle)}</p>` : ''}

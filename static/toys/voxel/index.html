@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>液态体素 · cangwu的小博客</title>
+<meta name="description" content="一片会呼吸的方块海。移动鼠标，波纹在体素之间传递。纯 WebGL，无依赖。">
+<meta name="theme-color" content="#05080b">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #05080b;
+    color: #cfe9e4;
+    font: 14px/1.6 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .back {
+    position: fixed; top: 18px; left: 18px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px; border-radius: 999px;
+    background: rgba(10, 22, 26, 0.62);
+    border: 1px solid rgba(94, 234, 212, 0.22);
+    color: #9fe9dc; text-decoration: none; font-size: 12.5px;
+    backdrop-filter: blur(10px);
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .back:hover { border-color: rgba(94, 234, 212, 0.55); color: #d6fff7; }
+  .hud {
+    position: fixed; left: 18px; bottom: 18px; z-index: 3;
+    max-width: min(86vw, 460px);
+    padding: 14px 16px 12px;
+    border-radius: 14px;
+    background: rgba(8, 18, 22, 0.58);
+    border: 1px solid rgba(94, 234, 212, 0.16);
+    backdrop-filter: blur(12px);
+  }
+  .hud h1 {
+    margin: 0 0 4px; font-size: 15px; font-weight: 620; letter-spacing: .02em; color: #e6fffb;
+  }
+  .hud p { margin: 0; font-size: 12.5px; color: #7fa9a4; }
+  .hud .meta {
+    display: flex; gap: 14px; margin-top: 9px; padding-top: 9px;
+    border-top: 1px solid rgba(94, 234, 212, 0.12);
+    font-size: 11px; color: #5f8b86; letter-spacing: .04em;
+  }
+  .hud .meta b { color: #9fe9dc; font-weight: 600; }
+  .fail {
+    position: fixed; inset: 0; display: none; place-items: center; padding: 24px; text-align: center;
+    z-index: 4; background: #05080b;
+  }
+  .fail.show { display: grid; }
+  .fail p { max-width: 34em; color: #7fa9a4; }
+  @media (max-width: 640px) {
+    .hud { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+    .back { top: 12px; left: 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<a class="back" href="/toys/">← 小玩具</a>
+<div class="hud">
+  <h1>液态体素</h1>
+  <p>静止时它是一片平整的方块海。把鼠标移上去，波纹才会起来，停手后慢慢平复。</p>
+  <div class="meta">
+    <span><b id="m-grid">—</b> 体素</span>
+    <span><b id="m-fps">—</b> FPS</span>
+    <span>WebGL · 无依赖</span>
+  </div>
+</div>
+<div class="fail" id="fail"><p>这个浏览器没有可用的 WebGL2。换 Chrome / Edge / Safari 15+ 再来看这片海。</p></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var canvas = document.getElementById('c');
+  var gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) { document.getElementById('fail').classList.add('show'); return; }
+
+  /* ---------- 着色器 ---------- */
+  var VS = `#version 300 es
+  precision highp float;
+  in vec3 aPos;
+  in vec3 aNormal;
+  uniform mat4 uProj;
+  uniform mat4 uView;
+  uniform float uTime;
+  uniform float uGrid;
+  uniform float uSpan;
+  uniform float uCell;
+  uniform vec2 uMouse;
+  uniform float uAmp;
+  out vec3 vNormal;
+  out float vHeight;
+  out float vDist;
+
+  float wave(vec2 g, float t) {
+    float h = sin(g.x * 2.35 + t * 1.10) * 0.30;
+    h += sin(g.y * 1.90 - t * 0.85) * 0.26;
+    h += sin((g.x + g.y) * 3.10 + t * 1.65) * 0.15;
+    h += sin(length(g) * 6.40 - t * 2.10) * 0.12;
+    float d = length(g - uMouse);
+    h += exp(-d * 3.0) * sin(d * 9.5 - t * 5.5) * 0.85;
+    return h;
+  }
+
+  void main() {
+    float gx = mod(float(gl_InstanceID), uGrid);
+    float gz = floor(float(gl_InstanceID) / uGrid);
+    vec2 cell = vec2(gx, gz) / max(uGrid - 1.0, 1.0);
+    vec2 g = cell * 2.0 - 1.0;
+
+    float h = wave(g, uTime) * 1.55 * uAmp;
+    vec3 center = vec3(g.x * uSpan, h, g.y * uSpan);
+
+    float s = uCell * 0.86;
+    vec3 world = center + vec3(aPos.x * s, aPos.y * s * 1.9, aPos.z * s);
+
+    vec4 view = uView * vec4(world, 1.0);
+    vDist = length(view.xyz);
+    vNormal = aNormal;
+    vHeight = h;
+    gl_Position = uProj * view;
+  }`;
+
+  var FS = `#version 300 es
+  precision highp float;
+  in vec3 vNormal;
+  in float vHeight;
+  in float vDist;
+  out vec4 outColor;
+
+  void main() {
+    vec3 deep = vec3(0.020, 0.098, 0.110);
+    vec3 mid  = vec3(0.110, 0.620, 0.575);
+    vec3 high = vec3(0.760, 1.000, 0.950);
+
+    float t = clamp(vHeight * 0.42 + 0.5, 0.0, 1.0);
+    vec3 col = mix(deep, mid, smoothstep(0.10, 0.62, t));
+    col = mix(col, high, smoothstep(0.72, 1.0, t));
+
+    vec3 n = normalize(vNormal);
+    vec3 lightDir = normalize(vec3(0.45, 0.90, 0.32));
+    float diff = max(dot(n, lightDir), 0.0);
+    float rim = pow(1.0 - abs(n.y), 2.0) * 0.14;
+    col *= 0.34 + 0.78 * diff;
+    col += rim * vec3(0.30, 0.85, 0.78);
+
+    float fog = smoothstep(74.0, 22.0, vDist);
+    col = mix(vec3(0.018, 0.030, 0.042), col, fog);
+    outColor = vec4(col, 1.0);
+  }`;
+
+  function makeProgram(vsSrc, fsSrc) {
+    function sh(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(s) || 'shader compile failed');
+      }
+      return s;
+    }
+    var p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  var prog;
+  try { prog = makeProgram(VS, FS); }
+  catch (e) { document.getElementById('fail').classList.add('show'); return; }
+  gl.useProgram(prog);
+
+  /* ---------- 立方体的 24 个顶点 / 36 个索引 ---------- */
+  var FACES = [
+    { n: [0, 0, 1], v: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]] },
+    { n: [0, 0, -1], v: [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]] },
+    { n: [1, 0, 0], v: [[1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]] },
+    { n: [-1, 0, 0], v: [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]] },
+    { n: [0, 1, 0], v: [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]] },
+    { n: [0, -1, 0], v: [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]] }
+  ];
+
+  var pos = [], nor = [], idx = [];
+  FACES.forEach(function (f, fi) {
+    f.v.forEach(function (v) {
+      pos.push(v[0], v[1], v[2]);
+      nor.push(f.n[0], f.n[1], f.n[2]);
+    });
+    var o = fi * 4;
+    idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  });
+
+  function buffer(target, data, Ctor) {
+    var b = gl.createBuffer();
+    gl.bindBuffer(target, b);
+    gl.bufferData(target, new Ctor(data), gl.STATIC_DRAW);
+    return b;
+  }
+
+  buffer(gl.ARRAY_BUFFER, pos, Float32Array);
+  var aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+  buffer(gl.ARRAY_BUFFER, nor, Float32Array);
+  var aNormal = gl.getAttribLocation(prog, 'aNormal');
+  gl.enableVertexAttribArray(aNormal);
+  gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
+
+  buffer(gl.ELEMENT_ARRAY_BUFFER, idx, Uint16Array);
+
+  /* ---------- 矩阵 ---------- */
+  function perspective(fovy, aspect, near, far) {
+    var f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0
+    ]);
+  }
+
+  function lookAt(eye, center, up) {
+    var zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+    var l = Math.hypot(zx, zy, zz) || 1;
+    zx /= l; zy /= l; zz /= l;
+
+    var xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    l = Math.hypot(xx, xy, xz) || 1;
+    xx /= l; xy /= l; xz /= l;
+
+    var yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+      -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+      -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+      1
+    ]);
+  }
+
+  /* ---------- 规模 ---------- */
+  var wide = window.innerWidth >= 760;
+  var GRID = wide ? 62 : 34;
+  var SPAN = 21;
+  var CELL = (SPAN * 2) / (GRID - 1);
+  var COUNT = GRID * GRID;
+
+  document.getElementById('m-grid').textContent = COUNT.toLocaleString('en-US');
+
+  var uProj = gl.getUniformLocation(prog, 'uProj');
+  var uView = gl.getUniformLocation(prog, 'uView');
+  var uTime = gl.getUniformLocation(prog, 'uTime');
+  var uGrid = gl.getUniformLocation(prog, 'uGrid');
+  var uSpan = gl.getUniformLocation(prog, 'uSpan');
+  var uCell = gl.getUniformLocation(prog, 'uCell');
+  var uMouse = gl.getUniformLocation(prog, 'uMouse');
+  var uAmp = gl.getUniformLocation(prog, 'uAmp');
+
+  gl.uniform1f(uGrid, GRID);
+  gl.uniform1f(uSpan, SPAN);
+  gl.uniform1f(uCell, CELL);
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+
+  var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+
+  function resize() {
+    var w = Math.floor(window.innerWidth * DPR);
+    var h = Math.floor(window.innerHeight * DPR);
+    if (canvas.width === w && canvas.height === h) return;
+    canvas.width = w;
+    canvas.height = h;
+    gl.viewport(0, 0, w, h);
+    gl.uniformMatrix4fv(uProj, false, perspective((48 * Math.PI) / 180, w / h, 0.5, 220));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* ---------- 指针 → 网格坐标 ---------- */
+  // 静止时海面是平的一片；只有指针动了才会被搅起来，然后慢慢平复
+  var target = [0, 0], pointer = [0, 0];
+  var energy = 0;
+
+  function pointToGrid(x, y) {
+    var w = window.innerWidth, h = window.innerHeight;
+    return [((x / w) * 2 - 1) * 1.15, ((y / h) * 2 - 1) * 1.15];
+  }
+
+  function stir(e) {
+    var g = pointToGrid(e.clientX, e.clientY);
+    target[0] = g[0];
+    target[1] = g[1];
+    energy = 1;
+  }
+
+  canvas.addEventListener('pointermove', stir, { passive: true });
+  canvas.addEventListener('pointerdown', stir, { passive: true });
+  window.addEventListener('pointermove', stir, { passive: true });
+
+  /* ---------- 渲染循环 ---------- */
+  var fpsEl = document.getElementById('m-fps');
+  var frames = 0, fpsClock = 0, t0 = performance.now();
+  var paused = false;
+
+  document.addEventListener('visibilitychange', function () {
+    paused = document.hidden;
+    if (!paused) { t0 = performance.now() - time * 1000; }
+  });
+
+  var time = 0;
+
+  function frame(now) {
+    if (paused) { requestAnimationFrame(frame); return; }
+
+    var dt = Math.min((now - t0) / 1000, 0.05);
+    t0 = now;
+    time += dt;
+
+    // 指针停手之后，海面在两三秒里慢慢平复
+    energy *= Math.exp(-dt * 0.75);
+    pointer[0] += (target[0] - pointer[0]) * Math.min(dt * 6, 1);
+    pointer[1] += (target[1] - pointer[1]) * Math.min(dt * 6, 1);
+
+    resize();
+
+    var eye = [0, 20.5, 26];
+    gl.uniformMatrix4fv(uView, false, lookAt(eye, [0, -0.6, 0], [0, 1, 0]));
+    gl.uniform1f(uTime, time);
+    gl.uniform1f(uAmp, energy);
+    gl.uniform2f(uMouse, pointer[0], pointer[1]);
+
+    gl.clearColor(0.018, 0.030, 0.042, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, COUNT);
+
+    frames++;
+    fpsClock += dt;
+    if (fpsClock >= 0.5) {
+      fpsEl.textContent = Math.round(frames / fpsClock);
+      frames = 0;
+      fpsClock = 0;
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -5,6 +5,12 @@ description: cangwu 的小玩具合集：声场反应堆、心动粒子，以及
 ---
 
 <div class="toy-grid">
+  <a class="toy-card" href="/toys/voxel/">
+    <span class="toy-emoji">&#9635;</span>
+    <h3>液态体素</h3>
+    <p>一片会呼吸的方块海。移动鼠标，波纹在成千上万个方块之间传递，纯 WebGL，没有依赖。</p>
+    <span class="toy-go">进入 &#8594;</span>
+  </a>
   <a class="toy-card" href="/reactor/">
     <span class="toy-emoji">&#9638;</span>
     <h3>声场反应堆</h3>
