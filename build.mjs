@@ -134,6 +134,18 @@ const posts = fs
       if (fs.existsSync(path.join(ROOT, smRel))) coverSm = `/${smRel}`;
     }
 
+    // WebP 变体（存在才用）
+    let coverWebp = '';
+    let coverSmWebp = '';
+    if (cover.startsWith('/assets/') && cover.endsWith('.jpg')) {
+      const w = '/' + cover.slice(1).replace('.jpg', '.webp');
+      if (fs.existsSync(path.join(ROOT, w.slice(1)))) coverWebp = w;
+      if (coverSm) {
+        const sw = '/' + coverSm.slice(1).replace('.jpg', '.webp');
+        if (fs.existsSync(path.join(ROOT, sw.slice(1)))) coverSmWebp = sw;
+      }
+    }
+
     return {
       file,
       slug,
@@ -148,6 +160,8 @@ const posts = fs
       categories: toArray(data.categories),
       cover,
       coverSm,
+      coverWebp,
+      coverSmWebp,
       excerpt,
       draft: data.draft === true,
       pinned: data.pinned === true,
@@ -276,10 +290,21 @@ for (const post of posts) {
 </section>`
     : '';
 
+  const postCoverSrcset = post.coverSm
+    ? ` srcset="${esc(post.coverSm)} 480w, ${esc(post.cover)} 900w" sizes="(max-width: 900px) 92vw, 900px"`
+    : '';
+  const postCoverWebpSrcset =
+    post.coverWebp && post.coverSmWebp
+      ? ` srcset="${esc(post.coverSmWebp)} 480w, ${esc(post.coverWebp)} 900w" sizes="(max-width: 900px) 92vw, 900px"`
+      : '';
+  const postCover = post.cover
+    ? `<picture>${postCoverWebpSrcset ? `<source type="image/webp"${postCoverWebpSrcset}>` : ''}<img class="post-cover" src="${esc(post.cover)}"${postCoverSrcset} alt="" width="900" height="375" loading="eager" fetchpriority="high" decoding="async"></picture>`
+    : '';
+
   const content = `<div class="container post-layout">
   <article class="post">
     <a class="back-link" href="/" data-back>← 返回</a>
-    ${post.cover ? `<img class="post-cover" src="${esc(post.cover)}" alt="" width="900" height="375" loading="eager" decoding="async">` : ''}
+    ${postCover}
     <header class="post-header">
       ${post.tags.length ? `<div class="post-tags">${post.tags.map((t) => `<a class="tag tag-sm" href="/tags/${encodeURIComponent(t)}/">${esc(t)}</a>`).join('')}</div>` : ''}
       <h1 class="post-title">${esc(post.title)}</h1>
@@ -582,7 +607,7 @@ write('_headers', `/*
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000
 `);
 
 write('_redirects', `/feed /feed.xml 301

@@ -7,7 +7,7 @@
   --bg: #f7f6f3;
   --bg-soft: #f0efea;
   /* 站点背景图，不想用了把这一行删掉即可 */
-  --bg-image: url("/assets/bg.jpg");
+  --bg-image: url("/assets/bg.webp");
   --surface: #ffffff;
   --surface-2: #faf9f6;
   --text: #1b1c1e;
@@ -121,7 +121,7 @@ html[data-theme="dark"] body {
 @media (max-width: 900px) {
   html {
     background-attachment: scroll;
-    background-image: url("/assets/bg-900.jpg");
+    background-image: url("/assets/bg-900.webp");
   }
 }
 
@@ -459,6 +459,12 @@ html[data-theme="dark"] .when-dark {
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
+}
+
+/* picture 只是格式包装，不参与布局 */
+.card-cover picture,
+.post picture {
+  display: contents;
 }
 
 .post-card:hover .card-cover img {
