@@ -951,9 +951,10 @@ body.intro-mode main{padding:6px 0 40px}
     h += '<div class="sec"><div class="sechead"><h2>本案处置</h2><span class="sub">每条耗行动力一点</span>' +
       '<span class="right">行动力 ' + S.ap + ' / ' + apMax() + '</span></div><div class="acts">';
     ACTIONS.forEach(function (a) {
-      var dis = S.ap < 1 || (a.silver && S.silver < a.silver);
+      var need = (typeof a.silver === 'function') ? a.silver() : a.silver;
+      var dis = S.ap < 1 || (need && S.silver < need);
       h += '<button class="act' + (dis ? ' disabled' : '') + '" data-cmd="act" data-arg="' + a.id + '"' + (dis ? ' disabled' : '') + '>' +
-        '<span class="cost">行动 1</span><i class="ic">' + a.ic + '</i><b>' + a.name + '</b><em>' + a.note + '</em></button>';
+        '<span class="cost">行动 1</span><i class="ic">' + a.ic + '</i><b>' + a.name + '</b><em>' + (typeof a.note === 'function' ? a.note() : a.note) + '</em></button>';
     });
     h += '</div></div>';
 
@@ -1094,6 +1095,7 @@ body.intro-mode main{padding:6px 0 40px}
     h += '<div class="sec"><div class="sechead"><h2>玩法</h2></div><div class="card prose">' +
       '<p><b>行动力</b> 每月三点，处置案件、操练、应酬都要耗一点。用完即止，不可透支。</p>' +
       '<p><b>待办</b> 每月生出数条，皆有代价与收益。月底未处置者，记过一次：声望与士气俱损。</p>' +
+      '<p><b>发饷</b> 欠饷可自掏银子一次补齐，也可直接犒赏全排：士气与部属忠诚立涨，比拖着欠饷划算。</p>' +
       '<p><b>晋升</b> 战功、上峰信任、声望三者达标，月底自会转来委任状。</p>' +
       '<p><b>心腹</b> 军需、军械、文书、警卫四职皆要害。忠诚低者掌钱掌枪，迟早出事；忠诚高者安插上去，月月有进项。</p>' +
       '<p><b>战事</b> 北伐数战，强攻、侧击、固守、避战各有利弊。战功够了才谈得上编制与官阶。</p>' +
@@ -1189,6 +1191,29 @@ body.intro-mode main{padding:6px 0 40px}
       log('城门口支了招兵旗，收了 ' + add + ' 个新兵，多是破产农户与流亡学生。');
       return { text: '招兵旗下排了半条街。新兵里有挑担的、有念过书的，也有抽大烟的——你让军医一个个验过。' };
     } },
+    { id: 'pay', ic: '发', name: '发饷',
+      note: function () {
+        var owe = S.flags.owe || 0;
+        return owe ? ('补欠 ' + owe + ' 月 · 银元 -' + owe * 15 + ' · 士气大振')
+                   : '犒赏全排 · 银元 -20 · 士气 +6';
+      },
+      silver: function () { var owe = S.flags.owe || 0; return owe ? owe * 15 : 20; },
+      run: function () {
+        var owe = S.flags.owe || 0;
+        var cost = owe ? owe * 15 : 20;
+        if (S.silver < cost) { toast('账上只有 ' + Math.round(S.silver) + ' 元，发不起这趟饷。'); return 'abort'; }
+        S.silver -= cost;
+        S.flags.owe = 0;
+        S.todos = S.todos.filter(function (t) { return t.id !== 'qianxiang'; });
+        S.morale = clamp(S.morale + (owe ? 10 + owe * 2 : 6), 0, 100);
+        S.officers.forEach(function (o) { o.loy = clamp(o.loy + (owe ? 5 : 3), 0, 100); });
+        S.fame = clamp(S.fame + 1, 0, 100);
+        if (owe) log('你自筹 ' + cost + ' 元，把欠了 ' + owe + ' 个月的饷一次补齐，营里当夜杀了两头猪。', true);
+        else log('你从账上支 ' + cost + ' 元犒赏全排，伙房加了菜。', true);
+        return { text: owe
+          ? '饷银一叠叠点到兵手里。有人捏着钱不撒手，有人当场就红了眼。欠了 ' + owe + ' 个月的饷，清了。'
+          : '伙房杀了猪，全排吃得满嘴油。老班长凑过来：「排长，这回像个当官的样。」' };
+      } },
     { id: 'appoint', ic: '插', name: '安插心腹', note: '调换要害职位', run: function () { openPosts(); return null; } },
     { id: 'home', ic: '书', name: '家书一封', note: '士气 +3 · 眷属情分', run: function () {
       S.morale = clamp(S.morale + 3, 0, 100);
@@ -1208,6 +1233,7 @@ body.intro-mode main{padding:6px 0 40px}
     if (a.silver && S.silver < a.silver) { toast('银元不足'); return; }
     var before = snap();
     var r = a.run();
+    if (r === 'abort') { render(); return; }
     if (!r) { render(); return; }  // 打开了弹层，行动力在弹层里扣
     S.ap -= 1;
     toast(r.text);
@@ -2331,6 +2357,7 @@ body.intro-mode main{padding:6px 0 40px}
     if (q.view) go(q.view);
     if (q.officer) openOfficer(q.officer);
     if (q.todos) openTodoList();
+    if (q.owe) S.flags.owe = Math.max(0, +q.owe | 0);
     if (q.ev && TODO_BY_ID[q.ev]) { addTodo(q.ev); render(); openTodo(S.todos.length - 1); }
     if (q.end) { S.y = 1928; S.m = 6; S.over = makeEnding(); render(); }
     if (q.fresh || q.intro) { renderNav(); render(); }
