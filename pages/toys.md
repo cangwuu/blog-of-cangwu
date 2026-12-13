@@ -8,7 +8,7 @@ description: cangwu 的小玩具合集：民国养成游戏、声场反应堆、
   <a class="toy-card" href="/toys/minguo/">
     <span class="toy-emoji">&#9876;</span>
     <h3>民国烽途</h3>
-    <p>一九二六年，你是个见习副官。每月三点行动力，管一个排的饷、枪和人：安插心腹、应付待办、在北上与保命之间做选择。</p>
+    <p>从一九二六年的见习副官，到一九四九年的战区司令长官。每月三点行动力，管饷、枪和人：安插心腹、应付待办、打仗、站队，二十三年走完。</p>
     <span class="toy-go">进入 &#8594;</span>
   </a>
   <a class="toy-card" href="/toys/voxel/">

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#f6f1e4">
-<title>民国烽途 · 一九二六</title>
+<title>民国烽途 · 1926—1949</title>
 <style>
 /* 民国烽途 · 界面样式 */
 :root{
@@ -616,6 +616,47 @@ body.intro-mode main{padding:6px 0 40px}
 
 .ending .who{margin-top:8px;font-size:11.5px;color:#8a8172;letter-spacing:1px}
 
+/* 铨叙状 */
+.chuan{background:linear-gradient(#fbf6e8,#f6efdd);border:1px solid #cbbfa4;
+  box-shadow:0 1px 0 #fff inset,0 2px 8px rgba(0,0,0,.06);padding:12px 12px 9px;position:relative}
+.ch-row{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;letter-spacing:1px;
+  color:#8a3b31;border-bottom:1px dashed #cbbfa4;padding-bottom:6px;margin-bottom:10px}
+.ch-title{font-family:var(--kai);font-size:20px;letter-spacing:6px;text-align:center;color:#3a2f23;margin:2px 0 10px}
+.ch-post{display:flex;align-items:center;gap:7px;font-family:var(--kai);font-size:15px;color:#2b251b}
+.ch-post b{font-weight:500}
+.ch-tier,.ch-era{font-family:var(--song);font-size:9px;letter-spacing:1px;padding:1px 5px;border:1px solid #b9ab8e;color:#6b5f4a}
+.ch-era{border-color:#a5342d;color:#a5342d}
+.ch-line{font-size:10.5px;color:#5d5344;line-height:1.75;margin-top:6px}
+.ch-line b{font-family:var(--num);color:#2b251b}
+.ch-quota{margin-top:8px;border:1px solid #d6c9ae;background:#fffdf6}
+.ch-qh{font-size:9.5px;letter-spacing:2px;color:#8a3b31;padding:4px 8px;border-bottom:1px solid #e2d6bd}
+.ch-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.ch-grid>div{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-right:1px dashed #e2d6bd;border-bottom:1px dashed #e2d6bd}
+.ch-grid>div:nth-child(3n){border-right:0}
+.ch-grid span{font-size:9px;color:#8a8070;letter-spacing:1px}
+.ch-grid b{font-family:var(--num);font-size:13px;color:#2b251b}
+.ch-dual{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d6c9ae;border-top:0}
+.ch-dual>div{display:flex;flex-direction:column;gap:2px;padding:6px 8px}
+.ch-dual>div+div{border-left:1px dashed #e2d6bd}
+.ch-dual span{font-size:9px;color:#8a8070;letter-spacing:1px}
+.ch-dual b{font-family:var(--kai);font-size:14px;color:#2b251b}
+.ch-foot{margin-top:8px;display:flex;justify-content:flex-end;align-items:center;gap:10px;
+  font-size:9.5px;color:#8a8070;letter-spacing:1px}
+.ch-seal{width:28px;height:28px;border:2px solid #a5342d;color:#a5342d;font-style:normal;
+  font-family:var(--kai);font-size:16px;display:flex;align-items:center;justify-content:center;
+  transform:rotate(-6deg);opacity:.85}
+
+/* 军图：日伪与野战军配色 */
+.map .own.ri{background:#6d2a22;color:#fff4e6}
+.map .own.jie{background:#3c4a36;color:#f2efe2}
+
+/* 更多页：链接行与当前章节 */
+.card.list a.row{color:inherit;text-decoration:none}
+.card.list a.row:hover{border-color:rgba(165,52,45,.44)}
+.card.list .row.cur{border-color:#e0cdb8;background:#fbf3e2}
+.nowtag{flex:none;font-family:var(--song);font-size:9px;letter-spacing:1px;padding:1px 5px;
+  border:1px solid #a5342d;color:#a5342d}
+
 </style>
 </head>
 <body>
@@ -650,14 +691,19 @@ body.intro-mode main{padding:6px 0 40px}
 
   /* ================= 静态数据 ================= */
   var RANKS = [
-    { t: '见习副官兼任排附', s: '排附', cap: 160, pay: 58, need: [0, 0, 0], unit: '第一营第三连第一排' },
-    { t: '第三连第一排排长', s: '排长', cap: 190, pay: 70, need: [26, 15, 4], unit: '第一营第三连第一排' },
-    { t: '第三连副连长', s: '连附', cap: 230, pay: 86, need: [64, 28, 8], unit: '第一营第三连' },
-    { t: '第三连连长', s: '连长', cap: 320, pay: 108, need: [104, 38, 13], unit: '第一营第三连' },
-    { t: '第一营营附', s: '营附', cap: 380, pay: 126, need: [156, 50, 19], unit: '第七十四军第五十八师第一七二团第一营' },
-    { t: '第一营营长', s: '营长', cap: 520, pay: 150, need: [218, 60, 27], unit: '第一七二团第一营' },
-    { t: '第一七二团副团长', s: '团附', cap: 620, pay: 172, need: [290, 70, 35], unit: '第一七二团' },
-    { t: '第一七二团团长', s: '团长', cap: 900, pay: 210, need: [372, 80, 43], unit: '第一七二团' }
+    { t: '见习副官兼任排附', s: '排附', tier: '排', cap: 40, pay: 58, need: [0, 0, 0], unit: '第一营第三连第一排' },
+    { t: '第一排排长', s: '排长', tier: '排', cap: 120, pay: 70, need: [20, 12, 3], unit: '第一营第三连第一排' },
+    { t: '第三连副连长', s: '连附', tier: '连', cap: 200, pay: 96, need: [50, 22, 6], unit: '第一营第三连' },
+    { t: '第三连连长', s: '连长', tier: '连', cap: 320, pay: 128, need: [95, 32, 10], unit: '第一营第三连' },
+    { t: '第一营营附', s: '营附', tier: '营', cap: 500, pay: 170, need: [150, 42, 15], unit: '第七十四军第五十八师第一七二团第一营' },
+    { t: '第一营营长', s: '营长', tier: '营', cap: 700, pay: 210, need: [215, 52, 21], unit: '第一七二团第一营' },
+    { t: '第一七二团副团长', s: '团附', tier: '团', cap: 1200, pay: 270, need: [290, 62, 28], unit: '第一七二团' },
+    { t: '第一七二团团长', s: '团长', tier: '团', cap: 1800, pay: 350, need: [370, 72, 36], unit: '第一七二团' },
+    { t: '第五十八师旅长', s: '旅长', tier: '旅', cap: 3000, pay: 470, need: [470, 80, 45], unit: '第五十八师' },
+    { t: '第五十八师师长', s: '师长', tier: '师', cap: 4600, pay: 640, need: [590, 86, 55], unit: '第五十八师' },
+    { t: '第七十四军军长', s: '军长', tier: '军', cap: 8000, pay: 820, need: [730, 91, 65], unit: '第七十四军' },
+    { t: '第三方面军总司令', s: '总司令', tier: '集团军', cap: 14000, pay: 1080, need: [900, 95, 76], unit: '第三方面军' },
+    { t: '第一战区司令长官', s: '战区长官', tier: '战区', cap: 26000, pay: 1500, need: [1100, 98, 88], unit: '第一战区' }
   ];
 
   var POSTS = {
@@ -685,11 +731,33 @@ body.intro-mode main{padding:6px 0 40px}
   ];
 
   var BATTLES = [
-    { key: 'wuchang', y: 1926, m: 9, name: '武昌攻城', enemy: '吴佩孚部 · 刘玉春师', est: 122, desc: '北伐军围武昌四十余日，城垣坚厚，守军据蛇山炮台死守。' },
-    { key: 'nanchang', y: 1926, m: 11, name: '南昌反击', enemy: '孙传芳部 · 卢香亭师', est: 150, desc: '孙传芳集中主力反扑南昌，铁路沿线反复易手。' },
-    { key: 'shanghai', y: 1927, m: 3, name: '淞沪之役', enemy: '孙传芳部 · 淞沪守军', est: 186, desc: '工人罢工接应，军阀残部退守租界外围，街巷争夺惨烈。' },
-    { key: 'longtan', y: 1927, m: 8, name: '龙潭血战', enemy: '孙传芳残部 · 渡江反扑', est: 232, desc: '孙军七万渡江，龙潭一带尸积如山，此为北伐最险之役。' },
-    { key: 'jinan', y: 1928, m: 5, name: '济南入城', enemy: '张宗昌部 · 溃兵', est: 158, desc: '奉鲁联军北溃，济南城外商埠已见日军旗号，前途未卜。' }
+    { key: 'wuchang', y: 1926, name: '武昌攻城', enemy: '吴佩孚部 · 刘玉春师', est: 122, desc: '北伐军围武昌四十余日，城垣坚厚，守军据蛇山炮台死守。' },
+    { key: 'nanchang', y: 1926, name: '南昌反击', enemy: '孙传芳部 · 卢香亭师', est: 150, desc: '孙传芳集中主力反扑南昌，铁路沿线反复易手。' },
+    { key: 'shanghai', y: 1927, name: '淞沪之役', enemy: '孙传芳部 · 淞沪守军', est: 186, desc: '工人罢工接应，军阀残部退守租界外围，街巷争夺惨烈。' },
+    { key: 'longtan', y: 1927, name: '龙潭血战', enemy: '孙传芳残部 · 渡江反扑', est: 232, desc: '孙军七万渡江，龙潭一带尸积如山，此为北伐最险之役。' },
+    { key: 'jinan', y: 1928, name: '济南入城', enemy: '张宗昌部 · 溃兵', est: 158, desc: '奉鲁联军北溃，济南城外商埠已见日军旗号，前途未卜。' },
+    { key: 'zhongyuan', y: 1930, name: '中原大战', enemy: '反中央联军 · 西北军', est: 420, desc: '各派合兵倒中央，陇海线上拉锯三月，谁胜谁负只在几门炮之间。' },
+    { key: 'songhu32', y: 1932, name: '淞沪抗战', enemy: '日军 · 上海派遣军', est: 520, desc: '日军登陆闸北，十九路军与第五军死守月余，庙行一役血肉横飞。' },
+    { key: 'changcheng', y: 1933, name: '长城抗战', enemy: '日军 · 关东军', est: 480, desc: '喜峰口、古北口一线，大刀队夜袭敌营，冷口风雪没膝。' },
+    { key: 'songhu37', y: 1937, name: '淞沪会战', enemy: '日军 · 上海派遣军', est: 1400, desc: '百万大军挤在三角地带，一个师上去，六个小时打光。' },
+    { key: 'taierzhuang', y: 1938, name: '台儿庄', enemy: '日军 · 矶谷师团', est: 1100, desc: '巷战逐屋争夺，守军与敌同归于尽者不知凡几。' },
+    { key: 'wuhan38', y: 1938, name: '武汉会战', enemy: '日军 · 第十一军', est: 1600, desc: '长江两岸千里战线，田家镇要塞失守，武汉三镇终告沦陷。' },
+    { key: 'changsha', y: 1939, name: '第一次长沙会战', enemy: '日军 · 第十一军', est: 900, desc: '新墙河到捞刀河，层层阻击，稻田里全是弹坑。' },
+    { key: 'burma', y: 1942, name: '滇缅作战', enemy: '日军 · 缅甸方面军', est: 800, desc: '野人山瘴气弥漫，撤退路上倒下的人比战死的还多。' },
+    { key: 'yuxianggui', y: 1944, name: '豫湘桂溃退', enemy: '日军 · 一号作战', est: 1800, desc: '八个月丢四省，溃兵与难民挤在同一条公路上。' },
+    { key: 'xiangxi', y: 1945, name: '湘西会战', enemy: '日军 · 第二十军', est: 700, desc: '雪峰山下最后一战，日军全线动摇，山道上丢弃的枪械望不到头。' },
+    { key: 'zhongyuan46', y: 1946, name: '中原突围', enemy: '中原军区 · 突围部队', est: 900, desc: '包围圈合拢之前，对方主力已从西面走了。' },
+    { key: 'xubeng', y: 1948, name: '徐蚌会战', enemy: '华东野战军', est: 2000, desc: '八十万对六十万，碾庄、双堆集、陈官庄，一围一个兵团。' },
+    { key: 'dujiang', y: 1949, name: '江防之战', enemy: '渡江部队', est: 2200, desc: '千里江防一夜之间被突破，江面上的船比岸上的兵还多。' }
+  ];
+
+  var CHAPTERS = [
+    { y0: 1926, y1: 1928, t: '北伐前夜', d: '两广起兵 · 北洋割据' },
+    { y0: 1928, y1: 1931, t: '军阀混战', d: '中原大战 · 各派兼并' },
+    { y0: 1931, y1: 1937, t: '局部抗战', d: '九一八 · 长城抗战 · 西安事变' },
+    { y0: 1937, y1: 1942, t: '全面抗战', d: '淞沪 · 台儿庄 · 武汉 · 相持' },
+    { y0: 1942, y1: 1946, t: '相持与反攻', d: '滇缅 · 豫湘桂 · 受降' },
+    { y0: 1946, y1: 1950, t: '决战', d: '内战 · 三大战役 · 渡江' }
   ];
 
   // 难度：本钱 / 军饷 / 敌势 / 每月待办条数 / 结算门槛
@@ -746,8 +814,8 @@ body.intro-mode main{padding:6px 0 40px}
   function fresh() {
     return {
       view: 'shuai', sub: { zhanshi: 'battle' },
-      y: 1926, m: 2, ap: 3,
-      silver: 148, grain: 96, troops: 132, morale: 64, train: 32,
+      y: 1926, m: 1, turn: 1, ap: 3,
+      silver: 260, grain: 180, troops: 40, morale: 64, train: 32,
       trust: 42, fame: 8, merit: 0,
       rank: 0,
       officers: freshOfficers(),
@@ -761,7 +829,7 @@ body.intro-mode main{padding:6px 0 40px}
     };
   }
 
-  function apMax() { return 3 + (S.rank >= 4 ? 1 : 0); }
+  function apMax() { return 3 + (S.rank >= 4 ? 1 : 0) + (S.rank >= 8 ? 1 : 0); }
   function escHtml(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function randName() { return pick(NAME_XING.split('')) + pick(NAME_MING); }
   function diffLabel() { return (DIFFS[S.diff] || DIFFS.normal).n; }
@@ -802,7 +870,7 @@ body.intro-mode main{padding:6px 0 40px}
     return S;
   }
   function rankObj() { return RANKS[S.rank]; }
-  function dateStr() { return S.y + '.' + pad(S.m); }
+  function dateStr() { return String(S.y); }
   function gz() { return S.y - 1911; }
   function officer(id) { for (var i = 0; i < S.officers.length; i++) if (S.officers[i].id === id) return S.officers[i]; return null; }
   function postHolder(post) {
@@ -912,9 +980,9 @@ body.intro-mode main{padding:6px 0 40px}
       '<div class="seal-logo">烽</div>' +
       '<div class="brand">民国烽途<small>MINGUO FENGTU · 一九二六</small></div>' +
       '</div>' +
-      '<div class="hdr-unit">第七十四军第五十八师第一七二团 · 第一营第三连第一排</div>' +
+      '<div class="hdr-unit">第七十四军第五十八师第一七二团 · ' + (rankObj().unit || '第一营第三连第一排') + '</div>' +
       '<div class="metarow">' +
-      '<div class="chip"><span><b>' + dateStr() + '</b><span class="sm">民国' + gz() + '年' + S.m + '月</span></span></div>' +
+      '<div class="chip"><span><b>' + S.y + '</b><span class="sm">民国' + gz() + '年 · 第' + Math.max(1, S.y - 1925) + '年</span></span></div>' +
       '<div class="chip ap"><span><b>' + S.ap + ' / ' + apMax() + '</b><span class="sm">行动力</span></span></div>' +
       '<button class="chip save" data-cmd="save" title="存于本机浏览器（Ctrl+S 亦可）"><span class="ic-save">▣</span><span>存档</span></button>' +
       '<button class="chip pending" data-cmd="todos"><span>推进</span><span class="cnt">' + pend + '</span><span>条</span></button>' +
@@ -961,23 +1029,23 @@ body.intro-mode main{padding:6px 0 40px}
     h += '</div></div>';
 
     // 待办
-    h += '<div class="sec"><div class="sechead"><h2>待办</h2><span class="sub">本月须有交代</span>' +
+    h += '<div class="sec"><div class="sechead"><h2>待办</h2><span class="sub">本年须有交代</span>' +
       '<span class="right">' + S.todos.length + ' 条</span></div>';
     if (!S.todos.length) {
-      h += '<div class="card" style="color:#8a8172;font-size:12.5px">营中无事，等因奉此。可结束本月。</div>';
+      h += '<div class="card" style="color:#8a8172;font-size:12.5px">营中无事，等因奉此。可结束本年。</div>';
     } else {
       S.todos.forEach(function (t, i) {
         var d = TODO_BY_ID[t.id];
         h += '<div class="todo"><div class="th"><b>' + d.title + '</b><span class="tag">' + d.tag + '</span>' +
-          '<span class="due">须在本月交代</span></div>' +
+          '<span class="due">须在本年交代</span></div>' +
           '<p>' + d.body + '</p><div class="go"><button class="btn sm" data-cmd="todo" data-arg="' + i + '">处置</button>' +
           '<button class="btn sm ghost" data-cmd="todoInfo" data-arg="' + i + '">细看</button></div></div>';
       });
     }
     h += '</div>';
 
-    // 结束本月
-    h += '<div class="sec"><button class="btn dark" style="width:100%;padding:9px" data-cmd="endmonth">结束本月 · 推进时间</button>' +
+    // 结束本年
+    h += '<div class="sec"><button class="btn dark" style="width:100%;padding:9px" data-cmd="endmonth">结束本年 · 推进时间</button>' +
       '<div style="text-align:center;font-size:10.5px;color:#8a8172;margin-top:6px;letter-spacing:1px">未处置的待办将在月底记过</div></div>';
 
     // 日志
@@ -998,15 +1066,16 @@ body.intro-mode main{padding:6px 0 40px}
     h += '<div class="sec"><div class="sechead"><h2>本部编制</h2><span class="sub">序列 · 名册</span></div>' +
       '<div class="card"><div class="self"><div class="cn">' +
       '<div class="rank" style="font-size:15px">' + r.unit + '</div>' +
-      '<div class="unit">隶属 第七十四军第五十八师第一七二团第一营</div>' +
+      '<div class="unit">隶属 ' + BElong(r) + '</div>' +
       '<div class="unit">兵额 ' + Math.round(S.troops) + ' / 满编 ' + r.cap + '　缺额 ' + Math.round(short) + '</div>' +
       '</div><div class="grade">编制<br>' + (S.troops >= r.cap * 0.9 ? '足' : S.troops >= r.cap * 0.6 ? '半' : '缺') + '</div></div>' +
       '<div class="bars">' + bar('训练', S.train, 100, 'train') + bar('士气', S.morale, 100, 'moral') + '</div>' +
       '<div class="hr"></div><div class="prose" style="font-size:12px">' +
-      '<p>营长 <b>陈敬堂</b>（保定军校出身，老上司，面上客气，心里记账）</p>' +
-      '<p>本连欠饷 <b>' + (S.flags.owe || 0) + '</b> 个月　军械库存 <b>' + Math.round(S.train) + '</b> 成新</p>' +
+      '<p>上级 ' + supOf(r) + '</p>' +
+      '<p>本部欠饷 <b>' + (S.flags.owe || 0) + '</b> 年　军械成色 <b>' + Math.round(S.train) + '</b> 成</p>' +
       '</div></div></div>';
 
+    h += '<div class="sec"><div class="sechead"><h2>铨叙</h2><span class="sub">军政部 · 存根备查</span><span class="right">第 ' + (S.y - 1911) + ' 年</span></div>' + chuanxuCard() + '</div>';
     h += '<div class="sec"><div class="sechead"><h2>名册</h2><span class="sub">点击查看详情 · 授任</span>' +
       '<span class="right">' + S.officers.length + ' 员</span></div><div class="card roster">';
     S.officers.forEach(function (o) { h += officerRow(o); });
@@ -1021,13 +1090,14 @@ body.intro-mode main{padding:6px 0 40px}
       '<button class="' + (S.sub.zhanshi === 'map' ? 'on' : '') + '" data-cmd="sub" data-arg="zhanshi:map">军图</button>' +
       '</div></div>';
     if (S.sub.zhanshi === 'map') {
-      h += '<div class="sec"><div class="sechead"><h2>天下形势</h2><span class="sub">民国' + gz() + '年' + S.m + '月</span></div><div class="map">';
-      MAP_NODES.forEach(function (n) {
+      var nodes = mapState();
+      h += '<div class="sec"><div class="sechead"><h2>天下形势</h2><span class="sub">' + S.y + ' 年 · ' + eraName() + '</span></div><div class="map">';
+      nodes.forEach(function (n) {
         h += '<div class="node"><b>' + n.n + '</b><em>' + n.d + '</em>' +
           '<span class="own ' + n.own + '">' + n.o + '</span></div>';
       });
       h += '</div><div class="card" style="margin-top:8px;font-size:12px;color:#5a5347;line-height:1.7">' +
-        '国民革命军自广州誓师，两湖已下，正与孙传芳、张作霖逐鹿长江。你这一排人，在这场大局里连一个点都算不上——但点画多了，就是一条线。</div></div>';
+        mapLine() + '</div></div>';
       return h;
     }
     if (S.battle) {
@@ -1047,8 +1117,19 @@ body.intro-mode main{padding:6px 0 40px}
         '<button class="opt" data-cmd="battle" data-arg="avoid"><span class="oh"><b>称病避战</b><i class="rk hi">危</i></span><em>上峰必然追究，然可保住这点本钱</em></button>' +
         '</div></div></div>';
     } else {
-      h += '<div class="sec"><div class="card" style="font-size:12.5px;color:#5a5347;line-height:1.75">' +
-        '眼下无战事。北伐大军尚在调动，你的排跟着营部驻防。<br>军阀混战年月，战事总归会来——先把兵练好。</div></div>';
+      var avail = BATTLES.filter(function (x) { return x.y >= S.y - 1 && x.y <= S.y && S.doneBattles.indexOf(x.key) < 0; });
+      if (avail.length) {
+        h += '<div class="sec"><div class="sechead"><h2>本年战事</h2><span class="sub">' + S.y + ' 年 · 可战 ' + avail.length + ' 役</span></div><div class="card list">';
+        avail.forEach(function (x) {
+          h += '<button class="row" data-cmd="pickBattle" data-arg="' + x.key + '"><b>' + x.name + '</b><span>' +
+            x.enemy + ' · 约 ' + Math.round(x.est * (DIFFS[S.diff] || DIFFS.normal).enemy) + ' 人</span><span class="arrow">›</span></button>';
+        });
+        h += '</div></div>';
+      } else {
+        h += '<div class="sec"><div class="card" style="font-size:12.5px;color:#5a5347;line-height:1.75">' +
+          '本年无战事。番号驻在原地，日子照旧：点卯、操练、应酬，等命令。<br>' +
+          '军图上的线在动，可轮到你的位置，总要等上面写信来。</div></div>';
+      }
     }
     h += '<div class="sec"><div class="sechead"><h2>战功簿</h2><span class="sub">累计 ' + S.merit + ' 点</span></div><div class="card">';
     var rows = [];
@@ -1061,10 +1142,125 @@ body.intro-mode main{padding:6px 0 40px}
   }
 
   /* ================= 渲染：家宅 ================= */
+  function eraName() {
+    for (var i = 0; i < CHAPTERS.length; i++) if (S.y >= CHAPTERS[i].y0 && S.y < CHAPTERS[i].y1) return CHAPTERS[i].t;
+    return '乱世';
+  }
+
+  function mapState() {
+    var N = MAP_NODES.map(function (n) { return { n: n.n, d: n.d, own: n.own, o: n.o }; });
+    function set(name, own, o, d) { N.forEach(function (n) { if (n.n === name) { n.own = own; n.o = o; if (d) n.d = d; } }); }
+    if (S.y >= 1928) {
+      set('武汉', 'guo', '中央系', '北伐军克复，兵工厂归公');
+      set('南昌', 'guo', '中央军', '五省联军瓦解');
+      set('上海', 'guo', '中央系', '华洋杂处 · 商团与帮会');
+      set('济南', 'guo', '中央军', '鲁军溃散，中央军接防');
+      set('北京', 'feng', '奉系北撤', '奉军退往关外');
+    }
+    if (S.y >= 1931) set('北京', 'feng', '东北军', '东北军入关驻防');
+    if (S.y >= 1937) {
+      set('上海', 'ri', '日军', '日军占领，租界孤岛');
+      set('南京', 'ri', '日军', '首都沦陷');
+      set('北京', 'ri', '华北日军', '华北沦陷');
+      set('济南', 'ri', '日军', '济南失守');
+    }
+    if (S.y >= 1945) {
+      set('上海', 'guo', '中央系', '接收 · 华洋杂处');
+      set('南京', 'guo', '国民政府', '还都南京');
+      set('北京', 'guo', '华北行辕', '接收华北');
+      set('济南', 'guo', '中央军', '恢复驻防');
+      set('武汉', 'guo', '中央系', '受降区');
+    }
+    if (S.y >= 1948) { set('济南', 'jie', '野战军', '已解放'); set('北京', 'jie', '野战军', '已解放'); }
+    if (S.y >= 1949) {
+      set('南京', 'jie', '野战军', '已解放');
+      set('上海', 'jie', '野战军', '已解放');
+      set('武汉', 'jie', '野战军', '已解放');
+    }
+    return N;
+  }
+
+  function mapLine() {
+    if (S.y >= 1949) return '长江以北大半易手，江防一线是最后一道门槛。你手下的兵，此刻既在守一条江，也在守自己的身家。';
+    if (S.y >= 1947) return '各战场全面开打，报纸上每天都有新的番号被划掉。今天你的名字不在上面，明天难说。';
+    if (S.y >= 1945) return '日本投降，举国欢腾。可营里的老兵私下说：这仗怕是还没完。';
+    if (S.y >= 1937) return '全面抗战。华北、华东的火线连成一片，一个师上去，半天就打光——你只关心自己这一营还能剩几个建制。';
+    if (S.y >= 1931) return '关外已经丢了一年，关内还在打自己的仗。地图上的线一年比一年紧，你在营盘里听得见。';
+    return '国民革命军自广州誓师，两湖已下，正与孙传芳、张作霖逐鹿长江。你这一朝人，在这场大局里连一个点都算不上——但点画多了，就是一条线。';
+  }
+
+  function BElong(r) {
+    var m = {
+      '排': '第七十四军第五十八师第一七二团第一营第三连第一排',
+      '连': '第七十四军第五十八师第一七二团第一营第三连',
+      '营': '第七十四军第五十八师第一七二团第一营',
+      '团': '第七十四军第五十八师第一七二团',
+      '旅': '第七十四军第五十八师',
+      '师': '第七十四军',
+      '军': '第七十四军',
+      '集团军': '军事委员会 · 第七十四军',
+      '战区': '军事委员会直辖'
+    };
+    return m[r.tier] || '第七十四军第五十八师第一七二团第一营';
+  }
+
+  function recAdd() {
+    var cap0 = rankObj().cap;
+    return Math.max(0, Math.min(Math.round(cap0 * 0.06) + 8, Math.round(cap0 - S.troops)));
+  }
+  function recCost() {
+    return Math.max(4, Math.round(recAdd() * 0.7));
+  }
+
+  function supOf(r) {
+    var m = {
+      '排': '营长 <b>陈敬堂</b>（保定军校出身，面上客气，心里记账）',
+      '连': '营长 <b>陈敬堂</b>（老上司，看你的报告总要多问一句）',
+      '营': '团长 <b>孙伯谦</b>（中央系，吃空额的行家，分你一份不吃亏）',
+      '团': '旅长 <b>韩振声</b>（保定八期，讲究规矩，也讲究人）',
+      '旅': '师长 <b>程啸山</b>（黄埔一期，打过硬仗，脾气也硬）',
+      '师': '军长 <b>马国栋</b>（地方实力派，嘴上服从，手里留枪）',
+      '军': '集团军总司令 <b>徐仲衡</b>（中央嫡系，要的是听话的队伍）',
+      '集团军': '战区司令长官 <b>周慕韩</b>（战区一方，棋盘比你大得多）',
+      '战区': '军事委员会（这里已经没有上级了，只有桌上的对手）'
+    };
+    return m[r.tier] || '上峰';
+  }
+
+  function chuanxuCard() {
+    var r = rankObj();
+    var cap = r.cap;
+    var era = '北伐';
+    for (var i = 0; i < CHAPTERS.length; i++) if (S.y >= CHAPTERS[i].y0 && S.y < CHAPTERS[i].y1) era = CHAPTERS[i].t;
+    var xm = Math.max(S.merit, S.rank * 85);
+    var xu = xm >= 950 ? '中将' : xm >= 620 ? '少将' : xm >= 360 ? '上校' : xm >= 200 ? '中校' : xm >= 90 ? '少校' : xm >= 30 ? '上尉' : '中尉';
+    var zhan = r.tier;
+    var rankName = { '排': '排长', '连': '连长', '营': '营长', '团': '团长', '旅': '旅长', '师': '师长', '军': '军长', '集团军': '总司令', '战区': '司令长官' };
+    return '<div class="chuan">' +
+      '<div class="ch-row"><span>中华民国军事委员会 · 铨叙公文底案</span><span>典字第 ' + (S.y - 1900) + String(S.merit + 1000) + ' 号</span></div>' +
+      '<div class="ch-title">现任官职铨叙状</div>' +
+      '<div class="ch-post"><b>' + r.t + '</b><span class="ch-tier">' + r.tier + '</span><span class="ch-era">' + era + '</span></div>' +
+      '<div class="ch-line">基准职务：' + r.t + '　编制层级：<b>' + r.tier + '</b>　额定员额：<b>' + cap + '</b> 人　指挥上限：<b>' + Math.round(cap * 1.15) + '</b> 人</div>' +
+      '<div class="ch-quota"><div class="ch-qh">【本阶配属标准】</div>' +
+      '<div class="ch-grid">' +
+      '<div><span>月饷</span><b>' + r.pay + ' 元</b></div>' +
+      '<div><span>步枪</span><b>' + Math.round(cap * 1.1) + ' 支</b></div>' +
+      '<div><span>机枪</span><b>' + Math.max(1, Math.round(cap / 22)) + ' 挺</b></div>' +
+      '<div><span>迫击炮</span><b>' + Math.max(1, Math.round(cap / 90)) + ' 门</b></div>' +
+      '<div><span>山野炮</span><b>' + Math.max(1, Math.round(cap / 420)) + ' 门</b></div>' +
+      '</div></div>' +
+      '<div class="ch-dual">' +
+      '<div><span>铨叙正式军衔（终身）</span><b>' + xu + '</b></div>' +
+      '<div><span>战时职务军衔（随岗变）</span><b>' + (rankName[zhan] || zhan) + '</b></div>' +
+      '</div>' +
+      '<div class="ch-foot">国民政府军政部 · 存根备查<i class="ch-seal">铨</i></div>' +
+      '</div>';
+  }
+
   function viewJiazhai() {
     var m = S.rel.mother, w = S.rel.wife, b = S.rel.brother;
     var h = '<div class="sec"><div class="sechead"><h2>家宅</h2><span class="sub">眷属 · 家书</span>' +
-      '<span class="right">每月家用 ' + (12 + 6) + ' 元</span></div><div class="homegrid">';
+      '<span class="right">每年家用 ' + (12 + 6) + ' 元</span></div><div class="homegrid">';
     h += '<div class="kin"><div class="av">母</div><div class="k"><b>周氏 · 五十八岁</b>' +
       '<span class="st">' + (m.hp > 60 ? '身子尚可，只是老咳嗽' : m.hp > 30 ? '卧病在床，药不离口' : '病势沉重，已在准备后事') + '</span>' +
       meter('康健', m.hp) + '</div>' +
@@ -1091,28 +1287,35 @@ body.intro-mode main{padding:6px 0 40px}
     h += '<button class="row" data-cmd="save"><b>存档</b><span>存于本机浏览器</span><span class="arrow">›</span></button>';
     h += '<button class="row" data-cmd="load"><b>读档</b><span>' + (hasSave() ? '恢复上次进度' : '暂无存档') + '</span><span class="arrow">›</span></button>';
     h += '<button class="row" data-cmd="reset"><b>重开一局</b><span>弃此局，另起炉灶</span><span class="arrow">›</span></button>';
-    h += '<button class="row" data-cmd="todos"><b>待办清单</b><span>本月 ' + S.todos.length + ' 条</span><span class="arrow">›</span></button>';
+    h += '<button class="row" data-cmd="todos"><b>待办清单</b><span>本年 ' + S.todos.length + ' 条</span><span class="arrow">›</span></button>';
     h += '<a class="row" href="/toys/"><b>返回小玩具</b><span>回玩具栏，别处逛逛</span><span class="arrow">›</span></a>';
     h += '<button class="row" data-cmd="disclaimer"><b>免责声明</b><span>虚构 · 不作史实依据</span><span class="arrow">›</span></button>';
     h += '</div></div>';
+    h += '<div class="sec"><div class="sechead"><h2>时代章节</h2><span class="sub">共 ' + CHAPTERS.length + ' 章 · 二十四回合</span></div><div class="card list">';
+    CHAPTERS.forEach(function (c) {
+      var on = S.y >= c.y0 && S.y < c.y1;
+      h += '<div class="row' + (on ? ' cur' : '') + '"><b>' + c.t + '</b><span>' + c.y0 + ' — ' + Math.min(c.y1, 1949) + '　' + c.d + '</span>' +
+        (on ? '<span class="nowtag">当前</span>' : '') + '</div>';
+    });
+    h += '</div></div>';
     h += '<div class="sec"><div class="sechead"><h2>玩法</h2></div><div class="card prose">' +
-      '<p><b>行动力</b> 每月三点，处置案件、操练、应酬都要耗一点。用完即止，不可透支。</p>' +
-      '<p><b>待办</b> 每月生出数条，皆有代价与收益。月底未处置者，记过一次：声望与士气俱损。</p>' +
-      '<p><b>发饷</b> 欠饷可自掏银子一次补齐，也可直接犒赏全排：士气与部属忠诚立涨，比拖着欠饷划算。</p>' +
+      '<p><b>行动力</b> 每年三点，处置案件、操练、应酬都要耗一点。用完即止，不可透支。</p>' +
+      '<p><b>待办</b> 每年生出数条，皆有代价与收益。年底未处置者，记过一次：声望与士气俱损。</p>' +
+      '<p><b>发饷</b> 欠饷可自掏银子一次补齐，也可直接犒赏部属：士气与部属忠诚立涨，比拖着欠饷划算。</p>' +
       '<p><b>晋升</b> 战功、上峰信任、声望三者达标，月底自会转来委任状。</p>' +
       '<p><b>心腹</b> 军需、军械、文书、警卫四职皆要害。忠诚低者掌钱掌枪，迟早出事；忠诚高者安插上去，月月有进项。</p>' +
-      '<p><b>战事</b> 北伐数战，强攻、侧击、固守、避战各有利弊。战功够了才谈得上编制与官阶。</p>' +
-      '<p><b>后期</b> 民国十六年秋起，裁兵令、团部节敬、派系拉拢、甄别名单、军法会审轮番上门；十七年三月开拔、四月整编、六月最后一着棋。</p>' +
-      '<p><b>结局</b> 民国十七年六月，北伐告一段落，届时结算你这三年的功名与实力。</p>' +
+      '<p><b>战事</b> 从武昌到江防，十八场仗按年出现。强攻、侧击、固守、避战各有利弊，战功够了才谈得上编制与官阶。</p>' +
+      '<p><b>年代</b> 一九三一到一九四五，年代事件逐年压上门：九一八、长城、淞沪、台儿庄、长沙、远征、豫湘桂、受降。选哪条，都记在你的账上。</p>' +
+      '<p><b>结局</b> 民国三十八年，大局已定。去向按你的军阶、战功与选择定：留下的、交兵的、跑路的、起义的，各有各的下场。</p>' +
       '</div></div>';
     h += '<div class="sec"><div class="sechead"><h2>本局</h2><span class="sub">一个人 · 一局</span></div><div class="card list">' +
       '<div class="row"><b>' + escHtml(S.name || '无名') + '</b><span>本官姓名</span><span class="arrow">·</span></div>' +
       '<div class="row"><b>' + diffLabel() + '</b><span>难度（本钱 ' + (S.moneyMul || 1).toFixed(1) + '× · 军饷 ' + (S.incomeMul || 1).toFixed(1) + '× · 敌势 ' + (S.enemyMul || 1).toFixed(1) + '×）</span><span class="arrow"></span></div>' +
-      '<div class="row"><b>' + S.stats.months + ' 个月</b><span>已走</span><span class="arrow"></span></div>' +
+      '<div class="row"><b>' + S.stats.months + ' 年</b><span>已走</span><span class="arrow"></span></div>' +
       '</div></div>';
     h += '<div class="sec"><div class="card prose" style="font-size:11.5px;color:#8a8172">' +
       '<p>本作为架空民国文字策略原型。人物、番号、军装多有不合史实处，只取那个时代的气味：欠饷、派系、枪杆子与算盘珠子。</p>' +
-      '<p>一九二六 — 一九二八 · 三年 · 只需一个浏览器</p></div></div>';
+      '<p>一九二六 — 一九四九 · 二十三年 · 只需一个浏览器</p></div></div>';
     return h;
   }
 
@@ -1120,11 +1323,11 @@ body.intro-mode main{padding:6px 0 40px}
   function viewEnding() {
     var e = S.over;
     return '<div class="sec"><div class="ending">' +
-      '<div class="ttl">民国十七年六月 · 北伐告一段落</div>' +
+      '<div class="ttl">民国三十八年 · 大局已定</div>' +
       '<div class="big">' + e.title + '</div>' +
       '<div class="grade">' + e.grade + '</div>' +
       '<div class="ttl">考评</div>' +
-      '<div class="who">' + escHtml(S.name || '无名') + ' · ' + diffLabel() + ' · 走了 ' + S.stats.months + ' 个月</div>' +
+      '<div class="who">' + escHtml(S.name || '无名') + ' · ' + diffLabel() + ' · 走了 ' + S.stats.months + ' 年</div>' +
       '<div class="txt">' + e.text + '</div>' +
       '<div class="tally">' +
       '<div><span>官阶</span><b>' + e.rank + '</b></div>' +
@@ -1186,11 +1389,13 @@ body.intro-mode main{padding:6px 0 40px}
       log('你向商会「借」了 ' + s + ' 元，借据上写的是「乐输」。');
       return { text: '商会会长陪着笑，银子点得很慢。走的时候你听见他低声说：「又是兵。」' };
     } },
-    { id: 'recruit', ic: '募', name: '招募兵员', note: '兵员 +18 · 银元 -30', silver: 30, run: function () {
-      var cap0 = rankObj().cap;
-      var add = Math.min(18, Math.max(0, cap0 - S.troops));
+    { id: 'recruit', ic: '募', name: '招募兵员',
+      note: function () { return '兵员 +' + recAdd() + ' · 银元 -' + recCost(); },
+      silver: function () { return recCost(); },
+      run: function () {
+      var add = recAdd();
       S.troops += add;
-      S.silver -= 30;
+      S.silver -= recCost();
       S.train = clamp(S.train - 3, 0, 100);
       log('城门口支了招兵旗，收了 ' + add + ' 个新兵，多是破产农户与流亡学生。');
       return { text: '招兵旗下排了半条街。新兵里有挑担的、有念过书的，也有抽大烟的——你让军医一个个验过。' };
@@ -1199,7 +1404,7 @@ body.intro-mode main{padding:6px 0 40px}
       note: function () {
         var owe = S.flags.owe || 0;
         return owe ? ('补欠 ' + owe + ' 月 · 银元 -' + owe * 15 + ' · 士气大振')
-                   : '犒赏全排 · 银元 -20 · 士气 +6';
+                   : '犒赏部属 · 银元 -20 · 士气 +6';
       },
       silver: function () { var owe = S.flags.owe || 0; return owe ? owe * 15 : 20; },
       run: function () {
@@ -1212,10 +1417,10 @@ body.intro-mode main{padding:6px 0 40px}
         S.morale = clamp(S.morale + (owe ? 10 + owe * 2 : 6), 0, 100);
         S.officers.forEach(function (o) { o.loy = clamp(o.loy + (owe ? 5 : 3), 0, 100); });
         S.fame = clamp(S.fame + 1, 0, 100);
-        if (owe) log('你自筹 ' + cost + ' 元，把欠了 ' + owe + ' 个月的饷一次补齐，营里当夜杀了两头猪。', true);
+        if (owe) log('你自筹 ' + cost + ' 元，把欠了 ' + owe + ' 年的饷一次补齐，营里当夜杀了两头猪。', true);
         else log('你从账上支 ' + cost + ' 元犒赏全排，伙房加了菜。', true);
         return { text: owe
-          ? '饷银一叠叠点到兵手里。有人捏着钱不撒手，有人当场就红了眼。欠了 ' + owe + ' 个月的饷，清了。'
+          ? '饷银一叠叠点到兵手里。有人捏着钱不撒手，有人当场就红了眼。欠了 ' + owe + ' 年的饷，清了。'
           : '伙房杀了猪，全排吃得满嘴油。老班长凑过来：「排长，这回像个当官的样。」' };
       } },
     { id: 'dianyan', ic: '验', name: '点验人马', minRank: 2, silver: 6, note: '信任 +3 · 战功 +1 · 银元 -6', run: function () {
@@ -1655,7 +1860,7 @@ body.intro-mode main{padding:6px 0 40px}
         } }
       ] },
     { id: 'caijun', tag: '军令', title: '裁兵令', once: true,
-      cond: function (st) { return st.y >= 1927 && st.m >= 8; },
+      cond: function (st) { return st.y >= 1928; },
       body: '团部转来裁兵令：各连按原额裁去一成，名单三日内报上去。',
       opts: [
         { label: '照办，按名点裁', note: '兵员 -28 · 信任 +6', run: function () {
@@ -1838,6 +2043,349 @@ body.intro-mode main{padding:6px 0 40px}
           return { text: '你把军械、马匹、存粮折成一笔钱，塞进自己口袋。交了番号，进了城里的机关。街上的人都说你「识时务」。' };
         } }
       ] },
+    { id: 'jiuyiba', tag: '国难', title: '九一八', once: true,
+      cond: function (st) { return st.y >= 1931; },
+      body: '沈阳的消息传到营里：日军进攻北大营，东北军奉命不抵抗。营中议论纷纷，有人拍桌子，有人不吭声。',
+      opts: [
+        { label: '上书请缨北上', note: '声望 +8 · 信任 -5', run: function () {
+          S.fame = clamp(S.fame + 8, 0, 100); S.trust = clamp(S.trust - 5, 0, 100);
+          log('你联名上书，请缨北上抗日。', true);
+          return { text: '呈文递上去，批语只有四个字：「静候命令」。那一夜你在营门口站到天亮，东北方向什么都没有。' };
+        } },
+        { label: '约束部下，勿谈国事', note: '信任 +6 · 士气 -5', run: function () {
+          S.trust = clamp(S.trust + 6, 0, 100); S.morale = clamp(S.morale - 5, 0, 100);
+          return { text: '你下了禁谈令。营里安静了，兵们擦枪的时候，谁也不看谁。' };
+        } },
+        { label: '照旧操练，把兵练好', note: '训练 +6 · 士气 +2', run: function () {
+          S.train = clamp(S.train + 6, 0, 100); S.morale = clamp(S.morale + 2, 0, 100);
+          return { text: '你把操典翻出来，一个动作一个动作地抠。有兵问：「打谁？」你说：「先把自己练成兵。」' };
+        } }
+      ] },
+    { id: 'songhu32', tag: '战云', title: '淞沪请战', once: true,
+      cond: function (st) { return st.y >= 1932; },
+      body: '十九路军在上海与日军打起来了。上面问各部队：谁愿意抽调兵力增援。',
+      opts: [
+        { label: '抽一个连，连夜驰援', note: '战功 +10 · 兵员 -20 · 声望 +6', run: function () {
+          S.merit += 10; S.troops = Math.max(10, S.troops - 20); S.fame = clamp(S.fame + 6, 0, 100);
+          log('你抽了一个连驰援淞沪。', true);
+          return { text: '一个连上了火车，你送到站台。带队的排长回头喊：「营长，回来给你带日本旗。」后来他带回来的是半面旗和三副担架。' };
+        } },
+        { label: '按兵不动，保存实力', note: '信任 -4 · 兵员 -0', run: function () {
+          S.trust = clamp(S.trust - 4, 0, 100); S.fame = clamp(S.fame - 4, 0, 100);
+          return { text: '你说本部正在整训，抽不出人。这话没错，只是后来每次点名，你都不太敢看那些兵的眼睛。' };
+        } },
+        { label: '捐一个月饷，聊表心意', note: '银元 -80 · 声望 +4', run: function () {
+          S.silver = Math.max(0, S.silver - 80); S.fame = clamp(S.fame + 4, 0, 100);
+          return { text: '你捐了一个月饷，附一封慰问信。报上登了名字，字很小，排在商会捐输的后面。' };
+        } }
+      ] },
+    { id: 'changcheng', tag: '战云', title: '长城抗战', once: true,
+      cond: function (st) { return st.y >= 1933; },
+      body: '日军进犯长城各口，喜峰口告急。上级命令你部抽调骨干，组成大刀队夜袭敌营。',
+      opts: [
+        { label: '亲自带队夜袭', note: '战功 +16 · 兵员 -25 · 声望 +8', run: function () {
+          S.merit += 16; S.troops = Math.max(10, S.troops - 25); S.fame = clamp(S.fame + 10, 0, 100);
+          S.officers.forEach(function (o) { o.loy = clamp(o.loy + 6, 0, 100); });
+          log('你带大刀队夜袭喜峰口。', true);
+          return { text: '雪夜摸上阵地，刀砍卷了两把。天亮清点，回来的人不到一半，可敌人的前沿退了三里。' };
+        } },
+        { label: '派最得力的部下带人去', note: '战功 +8 · 部属忠诚 +8', run: function () {
+          S.merit += 8;
+          var o = S.officers[0]; if (o) { o.loy = clamp(o.loy + 10, 0, 100); o.merit += 6; }
+          return { text: '你把最硬的那个排长叫来，把刀递给他。他接过去，说了句「营长放心」，转身就走。' };
+        } },
+        { label: '按编制抽人，不亲自去', note: '战功 +3 · 信任 +2', run: function () {
+          S.merit += 3; S.trust = clamp(S.trust + 2, 0, 100);
+          return { text: '你按册子抽了三十个人，交给团部。名单上有一个是军需的外甥，你划掉了，换成自己。' };
+        } }
+      ] },
+    { id: 'qibian', tag: '国难', title: '卢沟桥', once: true,
+      cond: function (st) { return st.y >= 1937; },
+      body: '七月七日，卢沟桥的枪声传遍全国。上面来电：准备开赴前线，全军整编。',
+      opts: [
+        { label: '通电请战，全营动员', note: '声望 +8 · 士气 +10 · 训练 +4', run: function () {
+          S.fame = clamp(S.fame + 8, 0, 100); S.morale = clamp(S.morale + 10, 0, 100); S.train = clamp(S.train + 4, 0, 100);
+          log('全营动员，誓师北上。', true);
+          return { text: '誓师那天，全营在操场上站成方阵。你把「还我河山」四个字写在旗上，字丑，可兵们看得很久。' };
+        } },
+        { label: '先清点装备，补齐缺额', note: '训练 +6 · 银元 -60', run: function () {
+          S.train = clamp(S.train + 6, 0, 100); S.silver = Math.max(0, S.silver - 60);
+          return { text: '你带着军械官一箱一箱清点：枪 212 支，能打响的 190；子弹每人 40 发。你把这些数字记在本子上，压在心里。' };
+        } },
+        { label: '把家眷送回乡下', note: '眷属情分 +8 · 银元 -40', run: function () {
+          S.silver = Math.max(0, S.silver - 40); S.rel.mother.hp = clamp(S.rel.mother.hp + 6, 0, 100);
+          S.rel.wife.love = clamp(S.rel.wife.love + 8, 0, 100);
+          log('你把母亲和妻子送回了乡下。', true);
+          return { text: '母亲上车前摸了摸你的领章，说：「打完了就回来。」你说好。车开出去很远，她还站在车门口。' };
+        } }
+      ] },
+    { id: 'songhu37b', tag: '血战', title: '淞沪血战', once: true,
+      cond: function (st) { return st.y >= 1937; },
+      body: '淞沪战场像个磨盘。一个师上去，六个小时就打光。上级命令你部连夜补入。',
+      opts: [
+        { label: '全营拉上去，死守阵地', note: '战功 +18 · 兵员 -40% · 声望 +6', run: function () {
+          S.merit += 18; S.troops = Math.max(10, Math.round(S.troops * 0.6)); S.fame = clamp(S.fame + 6, 0, 100);
+          S.morale = clamp(S.morale - 6, 0, 100);
+          log('全营补入淞沪，死守三日。', true);
+          return { text: '阵地是稻田改的，泥水里泡着人。三天三夜，换了四个连长。撤下来时全营剩不到六成，可阵地还在。' };
+        } },
+        { label: '分批补入，留一半底子', note: '战功 +10 · 兵员 -20%', run: function () {
+          S.merit += 10; S.troops = Math.max(10, Math.round(S.troops * 0.8));
+          return { text: '你留了一半人在后方。前头的人骂你狡猾，你听着，没还嘴——你只想给这个营留点种子。' };
+        } },
+        { label: '请调后方整补', note: '信任 -10 · 兵员 +0', run: function () {
+          S.trust = clamp(S.trust - 10, 0, 100); S.fame = clamp(S.fame - 8, 0, 100);
+          return { text: '调令批了，可团部主官从此不再叫你「老弟」。报上骂逃将的文章里，你的番号被点了名。' };
+        } }
+      ] },
+    { id: 'taierzhuang2', tag: '血战', title: '台儿庄援军', once: true,
+      cond: function (st) { return st.y >= 1938; },
+      body: '台儿庄巷战吃紧，守军一个师的番号快被打没了。你部奉命增援，限二十四小时赶到。',
+      opts: [
+        { label: '强行军，按时赶到', note: '战功 +16 · 兵员 -18 · 士气 +6', run: function () {
+          S.merit += 16; S.troops = Math.max(10, S.troops - 18); S.morale = clamp(S.morale + 6, 0, 100);
+          log('强行军二十四小时，赶到台儿庄。', true);
+          return { text: '一天一夜走了一百二十里，到的时候有人是拄着枪站着睡着的。可你赶上了，阵地没丢。' };
+        } },
+        { label: '沿路收拢溃兵，一并带去', note: '兵员 +30 · 信任 -4', run: function () {
+          S.troops = Math.min(rankObj().cap, S.troops + 30); S.trust = clamp(S.trust - 4, 0, 100);
+          return { text: '沿路收了两百多溃兵，编进队伍里。人多了，枪不够，到地方先跟友军借了一批。' };
+        } },
+        { label: '夜间行军，稳扎稳打', note: '战功 +8 · 兵员 -6', run: function () {
+          S.merit += 8; S.troops = Math.max(10, S.troops - 6);
+          return { text: '白天隐蔽、夜里赶路。到的时候晚了一天，可队伍是完整的。团长骂了一句，又拍了拍你的肩。' };
+        } }
+      ] },
+    { id: 'changsha2', tag: '血战', title: '长沙焦土', once: true,
+      cond: function (st) { return st.y >= 1939; },
+      body: '日军逼近长沙。上面传下话来：必要时焚城，不给敌人留一粒米。',
+      opts: [
+        { label: '执行焦土令', note: '声望 -6 · 信任 +10 · 银元 +60', run: function () {
+          S.fame = clamp(S.fame - 6, 0, 100); S.trust = clamp(S.trust + 10, 0, 100); S.silver += 60;
+          log('你执行了焦土令，长沙城烧了三天。', true);
+          return { text: '火是你带人点的。烧了三夜，城里的哭声比枪声还密。后来报上说这是「坚壁清野」，你在报上看见自己的名字，撕了。' };
+        } },
+        { label: '拖延，先把百姓撤出去', note: '声望 +8 · 信任 -8', run: function () {
+          S.fame = clamp(S.fame + 8, 0, 100); S.trust = clamp(S.trust - 8, 0, 100);
+          return { text: '你以「待命」为由拖了两天，组织船只把老弱先送过江。上面来电催了三次，最后一次骂了人。' };
+        } },
+        { label: '守住外围，不让敌进城', note: '战功 +14 · 兵员 -25%', run: function () {
+          S.merit += 14; S.troops = Math.max(10, Math.round(S.troops * 0.75));
+          return { text: '你在新墙河一线顶了七天，把敌人拖在城外。城是保住了，只是打成了瓦砾场。' };
+        } }
+      ] },
+    { id: 'yuanzheng', tag: '远征', title: '远征军', once: true,
+      cond: function (st) { return st.y >= 1942; },
+      body: '滇缅公路吃紧，远征军点名要各部队抽调精锐。你部在名单上。',
+      opts: [
+        { label: '率部入缅', note: '战功 +20 · 兵员 -30% · 声望 +8', run: function () {
+          S.merit += 20; S.troops = Math.max(10, Math.round(S.troops * 0.7)); S.fame = clamp(S.fame + 8, 0, 100);
+          log('你率部入缅，过野人山。', true);
+          return { text: '野人山的雨下了四十天，倒下的人比战死的多。回国时全营只剩一半，可你带回来一面缴获的军旗。' };
+        } },
+        { label: '抽一个营去，本部留守', note: '战功 +8 · 兵员 -12%', run: function () {
+          S.merit += 8; S.troops = Math.max(10, Math.round(S.troops * 0.88));
+          return { text: '你抽了一个营。送行时你说「活着回来」，可你知道这句话有多重。' };
+        } },
+        { label: '以补充兵搭够数额', note: '银元 -50 · 信任 +4', run: function () {
+          S.silver = Math.max(0, S.silver - 50); S.trust = clamp(S.trust + 4, 0, 100);
+          return { text: '你把新兵补上去凑数。上面点了头，可你知道那些新兵连枪都没打熟。' };
+        } }
+      ] },
+    { id: 'kuibai', tag: '败退', title: '豫湘桂溃退', once: true,
+      cond: function (st) { return st.y >= 1944; },
+      body: '日军一号作战，八个月丢四省。你的部队也在溃退的洪流里，前面是敌人，后面是难民。',
+      opts: [
+        { label: '收容难民，边打边退', note: '声望 +10 · 兵员 -20% · 训练 -6', run: function () {
+          S.fame = clamp(S.fame + 10, 0, 100); S.troops = Math.max(10, Math.round(S.troops * 0.8)); S.train = clamp(S.train - 6, 0, 100);
+          log('你带着难民边打边退。', true);
+          return { text: '路上收了三千难民。部队走得比谁都慢，可一路上没人丢下孩子。到贵阳时，你瘦得脱了形。' };
+        } },
+        { label: '丢下辎重，轻装突围', note: '兵员 -10% · 训练 -10 · 银元 -80', run: function () {
+          S.troops = Math.max(10, Math.round(S.troops * 0.9)); S.train = clamp(S.train - 10, 0, 100); S.silver = Math.max(0, S.silver - 80);
+          return { text: '炮和辎重全炸了，人轻装走山路。到了地方，全营只剩三挺机枪。' };
+        } },
+        { label: '就地设防，掩护撤退', note: '战功 +12 · 兵员 -30%', run: function () {
+          S.merit += 12; S.troops = Math.max(10, Math.round(S.troops * 0.7));
+          return { text: '你在山口顶了两天，把友军和难民放过去。撤下来时，阵地上留下的是你自己的兵。' };
+        } }
+      ] },
+    { id: 'shoujiang2', tag: '凯旋', title: '受降', once: true,
+      cond: function (st) { return st.y >= 1945; },
+      body: '日本投降。受降仪式上，日军官解下佩刀，双手举过头顶。',
+      opts: [
+        { label: '亲手接过降刀', note: '声望 +10 · 战功 +8', run: function () {
+          S.fame = clamp(S.fame + 10, 0, 100); S.merit += 8;
+          log('你在受降仪式上接过日军官的佩刀。', true);
+          return { text: '刀很沉。接过的时候你想的不是胜仗，是那些没能看见这一天的人。' };
+        } },
+        { label: '让部下代接，自己站后面', note: '部属忠诚 +10', run: function () {
+          S.officers.forEach(function (o) { o.loy = clamp(o.loy + 8, 0, 100); });
+          return { text: '你让打满全场的那个营长上前。他接刀的手一直在抖，你没看他，只看着远处的旗。' };
+        } },
+        { label: '张罗善后，清点枪械', note: '银元 +60 · 训练 +4', run: function () {
+          S.silver += 60; S.train = clamp(S.train + 4, 0, 100);
+          return { text: '你把受降的枪械一箱箱清点封存。账做得漂亮，上面夸了一句，你只觉得累。' };
+        } }
+      ] },
+    { id: 'neizhan', tag: '决战', title: '内战将起', once: true,
+      cond: function (st) { return st.y >= 1946; },
+      body: '抗战刚结束，命令又下来了：开赴前线，准备内战。营里有人夜里哭，有人把枪擦得锃亮。',
+      opts: [
+        { label: '服从命令，开赴前线', note: '信任 +8 · 士气 -6', run: function () {
+          S.trust = clamp(S.trust + 8, 0, 100); S.morale = clamp(S.morale - 6, 0, 100);
+          log('你奉命开赴内战前线。', true);
+          return { text: '开拔那天没有人唱歌。你走在队伍中间，听见后面有人小声说：「打日本人，死得值；打这个……」后面的话被风吃了。' };
+        } },
+        { label: '托病拖延，观望局势', note: '信任 -10 · 银元 +40', run: function () {
+          S.trust = clamp(S.trust - 10, 0, 100); S.silver += 40;
+          return { text: '你说旧伤复发，请了两个月假。上面批了，但从此你的名字在名单上总是靠后。' };
+        } },
+        { label: '暗中联络，留一条后路', note: '声望 +4 · 风险', run: function () {
+          S.fame = clamp(S.fame + 4, 0, 100); S.flags.contact = true;
+          return { text: '你让人给城里递了话。没有回音，可你知道话递到了。夜里你睡不着，把地图翻来覆去看。' };
+        } }
+      ] },
+    { id: 'qiyi', tag: '决战', title: '阵前抉择', once: true,
+      cond: function (st) { return st.y >= 1948; },
+      body: '大军压境，你的防区被三面包围。上峰令你死守，可你清楚守不住。',
+      opts: [
+        { label: '死守到底', note: '战功 +20 · 兵员 -50% · 信任 +10', run: function () {
+          S.merit += 20; S.troops = Math.max(10, Math.round(S.troops * 0.5)); S.trust = clamp(S.trust + 10, 0, 100);
+          log('你选择死守，打到最后一个连。', true);
+          return { text: '守了十一天。最后一天你亲自上阵地，子弹打光了就拼刺刀。突出重围时，全师剩不到两千人。' };
+        } },
+        { label: '阵前起义', note: '声望 -6 · 兵员保全 · 结局转向', run: function () {
+          S.flags.uprising = true; S.morale = clamp(S.morale + 8, 0, 100); S.fame = clamp(S.fame - 6, 0, 100);
+          log('你率部阵前起义。', true);
+          return { text: '你把营长们叫来，把话说明白。沉默了很久，有人先举手，然后是全营。那一夜没有人开枪。' };
+        } },
+        { label: '保存实力，且战且退', note: '兵员 -20% · 信任 -6', run: function () {
+          S.troops = Math.max(10, Math.round(S.troops * 0.8)); S.trust = clamp(S.trust - 6, 0, 100);
+          return { text: '你且战且退，没有死守，也没有投降。上头骂你「保存实力」，可你的兵还在。' };
+        } }
+      ] },
+    { id: 'zhengbing', tag: '兵役', title: '抓壮丁',
+      body: '上面摊派壮丁，限各营按额征足。可乡里只剩老人和半大孩子，保长领着你的人往村里走。',
+      opts: [
+        { label: '按册征足，不管手段', note: '兵员 +18 · 声望 -5', run: function () {
+          S.troops = Math.min(rankObj().cap, S.troops + 18); S.fame = clamp(S.fame - 5, 0, 100);
+          log('你按册征了壮丁。', true);
+          return { text: '绳子捆着的壮丁站成一排。有个娘追出三里地，跪在泥里磕头，你让人把她拉开了。' };
+        } },
+        { label: '花钱雇人顶替', note: '银元 -40 · 兵员 +8', run: function () {
+          S.silver = Math.max(0, S.silver - 40); S.troops = Math.min(rankObj().cap, S.troops + 8);
+          return { text: '你花了四十元，雇了八个愿意吃粮的流民。保长收了钱，在册子上画了几个圈。' };
+        } },
+        { label: '如实上报，请减免', note: '信任 -4 · 声望 +4', run: function () {
+          S.trust = clamp(S.trust - 4, 0, 100); S.fame = clamp(S.fame + 4, 0, 100);
+          return { text: '你写了长长一份呈文，说乡间壮丁已尽。上面批了「酌减」，减了两成。' };
+        } }
+      ] },
+    { id: 'jiaofei', tag: '剿匪', title: '清乡',
+      body: '附近几个村子闹「匪」，其实一半是饿急了的农户。县府请你派兵清乡。',
+      opts: [
+        { label: '派兵进剿，立威', note: '战功 +4 · 声望 -6 · 士气 +2', run: function () {
+          S.merit += 4; S.fame = clamp(S.fame - 6, 0, 100); S.morale = clamp(S.morale + 2, 0, 100);
+          return { text: '枪一响，村里的人就散了。缴上来的是三支土枪和几把锄头。你没让人再追。' };
+        } },
+        { label: '抚而不剿，开仓放粮', note: '银元 -30 · 声望 +6', run: function () {
+          S.silver = Math.max(0, S.silver - 30); S.fame = clamp(S.fame + 6, 0, 100);
+          return { text: '你带了三十元，在村口摆了粥棚。第二天，乡里传出话来：这位长官不杀人。' };
+        } },
+        { label: '报个「匪已肃清」了事', note: '信任 +2 · 但心里有数', run: function () {
+          S.trust = clamp(S.trust + 2, 0, 100);
+          return { text: '你在呈文上写「匪股解散，地方安静」。写的时候，笔尖顿了一下。' };
+        } }
+      ] },
+    { id: 'yantuj', tag: '禁烟', title: '烟土过境',
+      body: '缉私队查到一批烟土要从你的防区过境。押货的人递上帖子，说这是「师长朋友」的货。',
+      opts: [
+        { label: '照章扣下', note: '银元 +45 · 声望 +5 · 信任 -6', run: function () {
+          S.silver += 45; S.fame = clamp(S.fame + 5, 0, 100); S.trust = clamp(S.trust - 6, 0, 100);
+          log('你扣了烟土，报了上去。', true);
+          return { text: '货扣了，报了上去。师长没说什么，只是此后点名，总把最难的那一段分给你。' };
+        } },
+        { label: '睁一只眼闭一只眼', note: '银元 +60 · 声威受损', run: function () {
+          S.silver += 60; S.fame = clamp(S.fame - 4, 0, 100);
+          return { text: '车队夜里过去了，第二天你的桌上多了一只皮箱。你没打开，直接锁进柜子。' };
+        } },
+        { label: '抽三成，放行', note: '银元 +30 · 信任 +3', run: function () {
+          S.silver += 30; S.trust = clamp(S.trust + 3, 0, 100);
+          return { text: '你按行规抽了三成。押货的人笑说「长官上道」，你笑得比他难看。' };
+        } }
+      ] },
+    { id: 'shiwu', tag: '军需', title: '冬衣不继',
+      body: '入冬了，冬衣还没发下来。军需官说被服厂那边要「打点」，不然排到明年。',
+      opts: [
+        { label: '自己垫钱买棉衣', note: '银元 -60 · 士气 +8 · 部属忠诚 +5', run: function () {
+          S.silver = Math.max(0, S.silver - 60); S.morale = clamp(S.morale + 8, 0, 100);
+          S.officers.forEach(function (o) { o.loy = clamp(o.loy + 4, 0, 100); });
+          log('你垫钱给全营买了棉衣。', true);
+          return { text: '六十元买了二百套旧棉衣，颜色不一，可兵们穿上了。有人摸着袖子说：这比饷还暖。' };
+        } },
+        { label: '去打点被服厂', note: '银元 -30 · 信任 +4', run: function () {
+          S.silver = Math.max(0, S.silver - 30); S.trust = clamp(S.trust + 4, 0, 100);
+          return { text: '三十元递过去，一周后棉衣到了。你数了数，少了两成，也没再计较。' };
+        } },
+        { label: '让兵们自己想办法', note: '士气 -8', run: function () {
+          S.morale = clamp(S.morale - 8, 0, 100);
+          return { text: '兵们把旧衣拆了絮棉花，夜里挤在一起睡。开春时，营里少了四个人。' };
+        } }
+      ] },
+    { id: 'xuesheng', tag: '风潮', title: '学生请愿',
+      body: '城里学生上街请愿，要求停止内战、一致对外。队伍正好路过你的防区。',
+      opts: [
+        { label: '让开路，不拦', note: '声望 +6 · 信任 -5', run: function () {
+          S.fame = clamp(S.fame + 6, 0, 100); S.trust = clamp(S.trust - 5, 0, 100);
+          return { text: '你把队伍撤到街边，让学生的旗子过去。上面来电追问，你回：防区无事。' };
+        } },
+        { label: '奉命驱散', note: '信任 +6 · 声望 -10', run: function () {
+          S.trust = clamp(S.trust + 6, 0, 100); S.fame = clamp(S.fame - 10, 0, 100);
+          log('你奉命驱散了请愿学生。', true);
+          return { text: '水龙和枪托。街面上很乱，一个女学生被推倒，爬起来还在喊。那天晚上你没吃下饭。' };
+        } },
+        { label: '封锁街道，谁也不见', note: '士气 -2', run: function () {
+          S.morale = clamp(S.morale - 2, 0, 100);
+          return { text: '你把街口封了，两头都不许过。学生在外面唱了一夜歌，唱到天亮才散。' };
+        } }
+      ] },
+    { id: 'meiyuan', tag: '外援', title: '美援物资',
+      cond: function (st) { return st.y >= 1943; },
+      body: '一批美援物资到了后方仓库：罐头、药品、还有几箱卡宾枪。各部队都派人去抢。',
+      opts: [
+        { label: '抢先领一批', note: '训练 +6 · 兵员 +10 · 声望 +3', run: function () {
+          S.train = clamp(S.train + 6, 0, 100); S.troops = Math.min(rankObj().cap, S.troops + 10); S.fame = clamp(S.fame + 3, 0, 100);
+          log('你抢到一批美援物资。', true);
+          return { text: '你在仓库门口蹲了两天，领到三十箱罐头、两箱药和十二支卡宾枪。军需官说，这够打半年。' };
+        } },
+        { label: '分给友军一半', note: '信任 +6 · 声望 +5', run: function () {
+          S.trust = clamp(S.trust + 6, 0, 100); S.fame = clamp(S.fame + 5, 0, 100);
+          return { text: '你分了一半给隔壁那个打残了的团。团长握着你的手，说不出话。' };
+        } },
+        { label: '转手换成现钱', note: '银元 +120 · 士气 -4', run: function () {
+          S.silver += 120; S.morale = clamp(S.morale - 4, 0, 100);
+          return { text: '物资在黑市上出了手。账面上写「运输损耗」，你签了字。' };
+        } }
+      ] },
+    { id: 'jinyuan', tag: '金融', title: '金圆券',
+      cond: function (st) { return st.y >= 1948; },
+      body: '上面发行金圆券，限期收兑黄金白银。营里几个老兵把攒了半辈子的银元埋在床下。',
+      opts: [
+        { label: '带头交兑', note: '银元 -60 · 信任 +8', run: function () {
+          S.silver = Math.max(0, S.silver - 60); S.trust = clamp(S.trust + 8, 0, 100);
+          log('你把银元交兑成了金圆券。', true);
+          return { text: '你把六十元交了上去，换回一叠纸。三个月后，这叠纸买不到一袋米。' };
+        } },
+        { label: '替兵们遮掩', note: '声望 +5 · 风险', run: function () {
+          S.fame = clamp(S.fame + 5, 0, 100); S.officers.forEach(function (o) { o.loy = clamp(o.loy + 4, 0, 100); });
+          return { text: '你在点验簿上做了手脚，把兵们的银元说成「已兑」。查账的人来了又走了。' };
+        } },
+        { label: '自己先换一批黄金', note: '银元 -100 · 得黄金', run: function () {
+          S.silver = Math.max(0, S.silver - 100); S.flags.gold = (S.flags.gold || 0) + 2;
+          return { text: '你托人换了两根金条，藏在皮箱夹层里。夜里摸一摸，心里才踏实。' };
+        } }
+      ] },
     { id: 'nvjia', tag: '家宅', title: '绸庄说媒',
       body: '城里绸缎庄的东家托人来提亲，愿以女儿相许，陪嫁一笔不小的妆奁。',
       opts: [
@@ -1877,6 +2425,7 @@ body.intro-mode main{padding:6px 0 40px}
         var EARLY = { shangtuan: 1, tufei: 1, tongxue: 1, junyi: 1, linbu: 1, nvjia: 1 };
         if (LATE[d.id]) w = 5;
         if (EARLY[d.id] && S.y >= 1927) w = 1;
+        if (EARLY[d.id] && S.y >= 1931) w = 0;
         if (d.once && S.flags['ev_' + d.id]) w = 0;
         if (d.cond && !d.cond(S)) w = 0;
         if (d.id === 'qianxiang' && S.flags.owe) w = 6;
@@ -2013,7 +2562,7 @@ body.intro-mode main{padding:6px 0 40px}
     var prevPost = o.post;
     o.post = post;
     o.loy = clamp(o.loy + 3, 0, 100);
-    o.hist.unshift(S.y + '年' + S.m + '月 授' + POSTS[post].n + '。');
+    o.hist.unshift(S.y + '年 授' + POSTS[post].n + '。');
     if (prevPost !== 'fuli') log(o.name + ' 由' + POSTS[prevPost].n + '改任' + POSTS[post].n + '。', true); else log(o.name + ' 授' + POSTS[post].n + '。', true);
     S.ap -= 1;
     commit();
@@ -2056,7 +2605,7 @@ body.intro-mode main{padding:6px 0 40px}
     o.gd += 1;
     o.loy = clamp(o.loy + 6, 0, 100);
     o.skill = clamp(o.skill + 2, 0, 100);
-    o.hist.unshift(S.y + '年' + S.m + '月 以功升' + GRADE[o.gd] + '。');
+    o.hist.unshift(S.y + '年 以功升' + GRADE[o.gd] + '。');
     log(o.name + ' 升' + GRADE[o.gd] + '，营里传开了。', false);
     commit();
     openOfficer(oid);
@@ -2125,7 +2674,7 @@ body.intro-mode main{padding:6px 0 40px}
     if (cmd) {
       cmd.merit += Math.round(merit * 0.8);
       cmd.loy = clamp(cmd.loy + (win ? 4 : 1), 0, 100);
-      cmd.hist.unshift(S.y + '年' + S.m + '月 参与' + b.name + '，' + (win ? '有功' : '苦战') + '。');
+      cmd.hist.unshift(S.y + '年 参与' + b.name + '，' + (win ? '有功' : '苦战') + '。');
     }
     S.doneBattles.push(S.battle);
     S.battle = null;
@@ -2146,7 +2695,7 @@ body.intro-mode main{padding:6px 0 40px}
     if (S.todos.length) {
       sheet('<h3>仍有 ' + S.todos.length + ' 条待办未处置<button class="x" data-cmd="close">✕</button></h3>' +
         '<p>月底点卯，未处置的待办会记为「因循」，声望与士气俱损。</p>' +
-        '<div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-cmd="confirmEnd">仍旧结束本月</button>' +
+        '<div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-cmd="confirmEnd">仍旧结束本年</button>' +
         '<button class="btn ghost" style="flex:1" data-cmd="close">回去处置</button></div>');
       return;
     }
@@ -2169,19 +2718,19 @@ body.intro-mode main{padding:6px 0 40px}
     var junxie = postHolder('junxie');
     var jingwei = postHolder('jingwei');
     var wenshu = postHolder('wenshu');
-    var income0 = r.pay + (junxu ? Math.round(junxu.skill / 4) : 0) + Math.round(S.fame * 0.3) + (S.flags.backpay || 0);
-    var income = Math.max(12, Math.round(income0 * (S.incomeMul || 1)));
+    var income0 = r.pay * 6 + Math.round(S.troops * 0.6) + (junxu ? Math.round(junxu.skill / 2) : 0) + Math.round(S.fame * 0.6) + (S.flags.backpay || 0);
+    var income = Math.max(60, Math.round(income0 * (S.incomeMul || 1)));
     S.flags.backpay = 0;
-    var grainUse = Math.round(S.troops * 0.09);
-    var pay = Math.round(S.troops * 0.12);
-    var home = 12 + 6;
+    var grainUse = Math.round(S.troops * 2.4);
+    var pay = Math.round(S.troops * 1.2);
+    var home = 60;
     var expense = pay + home;
     S.silver += income - expense;
     S.grain -= grainUse;
     S.flags.grainUse = grainUse;
 
     var notes = [];
-    notes.push('本月得款 ' + income + ' 元，支军饷 ' + pay + ' 元、家用 ' + home + ' 元。');
+    notes.push('本年拨下 ' + income + ' 元，支军饷 ' + pay + ' 元、家用 ' + home + ' 元。');
 
     if (S.grain < 0) {
       S.grain = 0;
@@ -2223,22 +2772,22 @@ body.intro-mode main{padding:6px 0 40px}
     S.trust = clamp(S.trust - 1, 0, 100);
     if (S.silver > 40 && S.troops < r.cap) S.troops = Math.min(r.cap, S.troops + ri(2, 5));
     S.officers.forEach(function (o) {
-      if (o.loy >= 85) o.loy = clamp(o.loy + 1, 0, 100);
-      else if (o.loy < 45) o.loy = clamp(o.loy - 1, 0, 100);
+      if (o.loy >= 85) o.loy = clamp(o.loy + 2, 0, 100);
+      else if (o.loy < 45) o.loy = clamp(o.loy - 2, 0, 100);
     });
 
     // 家人
     S.rel.mother.hp = clamp(S.rel.mother.hp - (Math.random() < 0.5 ? 1 : 0), 0, 100);
     if (S.rel.mother.hp < 25 && !S.todos.some(function (t) { return t.id === 'jiaxin'; })) addTodo('jiaxin');
 
-    // 时间
-    S.m += 1;
-    if (S.m > 12) { S.m = 1; S.y += 1; }
+    // 时间：一年一回合
+    S.y += 1;
+    S.turn = S.y - 1926;
     S.stats.months += 1;
     S.ap = apMax();
 
     // 战事排期
-    var nb = BATTLES.filter(function (b) { return b.y === S.y && b.m === S.m && S.doneBattles.indexOf(b.key) < 0; })[0];
+    var nb = BATTLES.filter(function (b) { return b.y === S.y && S.doneBattles.indexOf(b.key) < 0; })[0];
     if (nb) {
       S.battle = nb.key;
       log('军情：本部奉命参加' + nb.name + '。', true);
@@ -2247,8 +2796,8 @@ body.intro-mode main{padding:6px 0 40px}
     // 新待办
     rollTodos(ri(S.taskCount || 2, (S.taskCount || 2) + 1));
     // 终局：按月固定抛出大事件
-    [[1928, 3, 'kaihua'], [1928, 4, 'zhengji'], [1928, 5, 'junfa2'], [1928, 6, 'mingyun']].forEach(function (a) {
-      if (S.y === a[0] && S.m === a[1]) addTodo(a[2]);
+    [[1947, 'kaihua'], [1948, 'zhengji'], [1949, 'mingyun']].forEach(function (a) {
+      if (S.y === a[0]) addTodo(a[1]);
     });
 
     // 晋升
@@ -2268,11 +2817,11 @@ body.intro-mode main{padding:6px 0 40px}
     }
 
     S.flags.lastFin = { income: income, pay: pay, home: home, grain: grainUse };
-    log('民国' + gz() + '年' + S.m + '月。' + notes.join(''));
+    log('民国' + gz() + '年。' + notes.join(''));
     saveLocal();
 
     // 结局判定
-    if (S.y === 1928 && S.m > 6) { S.y = 1928; S.m = 6; S.over = makeEnding(); saveLocal(); render(); return; }
+    if (S.y > 1949) { S.y = 1949; S.over = makeEnding(); saveLocal(); render(); return; }
 
     render();
     monthVeil();
@@ -2283,8 +2832,8 @@ body.intro-mode main{padding:6px 0 40px}
     return '<div class="fr"><span>' + k + '</span><b class="' + cls + '">' + v + '</b></div>';
   }
   function openMonthSheet(notes) {
-    sheet('<h3>民国' + gz() + '年' + S.m + '月<button class="x" data-cmd="close">✕</button></h3>' +
-      '<div class="lead">本月军需与人事</div>' +
+    sheet('<h3>民国' + gz() + '年度<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="lead">本年军需与人事</div>' +
       '<div class="fin">' + finRow('得款', '+' + (S.flags.lastFin ? S.flags.lastFin.income : 0) + ' 元', 'up') +
       finRow('军饷', '-' + (S.flags.lastFin ? S.flags.lastFin.pay : 0) + ' 元', 'down') +
       finRow('家用', '-' + (S.flags.lastFin ? S.flags.lastFin.home : 0) + ' 元', 'down') +
@@ -2299,32 +2848,43 @@ body.intro-mode main{padding:6px 0 40px}
   function makeEnding() {
     var r = RANKS[S.rank];
     var loy = avgLoy();
-    var score = S.rank * 110 + S.merit + S.fame * 2 + Math.round(S.troops / 4) + loy + S.stats.wins * 35 + Math.round(S.trust / 2) + (S.flags.finalScore || 0);
+    var up = !!S.flags.uprising;
+    var score = S.rank * 110 + S.merit + S.fame * 2 + Math.round(S.troops / 8) + loy + S.stats.wins * 25 + Math.round(S.trust / 2) + (S.flags.finalScore || 0);
     var sm = S.scoreMul || 1;
-    var grade = score >= 980 * sm ? '甲' : score >= 580 * sm ? '乙' : '丙';
-    var title = '北伐既终';
-    var text = '';
-    if (S.rank >= 6) {
-      text = '民国十七年六月，北伐告成，国民政府名义上统一全国。你已是' + r.t + '，麾下人马逾千。' +
-        '裁军之议已起，你的番号在裁撤名单上排得不前不后——接下来是留兵、还是让兵，全看你自己的算盘。';
-      title = '独当一面';
-    } else if (S.rank >= 3) {
-      text = '民国十七年六月，北伐告成。你以' + r.t + '身份随军入城，街上是欢迎的旗子和标语。' +
-        '营长调升，空出来的位置，团里有人提起你的名字，也有人说你「资历还浅」。';
-      title = '差一步';
+    var grade = up ? '甲' : score >= 1100 * sm ? '甲' : score >= 640 * sm ? '乙' : '丙';
+    var title, text;
+    if (up) {
+      title = '另起一行';
+      text = '民国三十八年，你带着部队走了一条没人想到的路。' +
+        '后来有人说你是识时务，有人说你对不起旧长官，你自己很少提起。' +
+        '你只记得那天夜里，全营没有一个人开枪。';
+    } else if (S.rank >= 8) {
+      title = '一方大员';
+      text = '民国三十八年，你已是' + r.t + '，麾下数万，手里有枪有粮。' +
+        '大局已定，你被列在「战犯名单」的第一页，也被列在「起义将领」的名单上——最后你选了哪份名单，只有你自己知道。';
+    } else if (S.rank >= 5) {
+      title = '一条退路';
+      text = '民国三十八年，你以' + r.t + '身份退到江边。船票很难买，你手里有兵、有点钱、也有些说不清的人情。' +
+        '有人劝你渡海，有人劝你留下，你站在码头上看了很久的水。';
+    } else if (S.rank >= 2) {
+      title = '尘埃落定';
+      text = '民国三十八年，你还是个' + r.t + '。二十三年里，你从一个排的兵带成了一连人，见过军阀混战，也见过国破家亡。' +
+        '改朝换代的那几天，你把枪擦干净，交了，然后回家去。';
     } else {
-      text = '民国十七年六月，北伐告成。你还是' + r.t + '，三年里升得不算快，可你带出来的人还活着，枪也还在手里。' +
-        '这年月，活着就是本事，只是这本事换不来官位。';
-      title = '三年一梦';
+      title = '二十三年';
+      text = '民国三十八年，你还是' + r.t + '。' +
+        '二十三年，你换过五个番号，埋过三百多个兄弟，也学会了一个道理：兵荒马乱的年月，官大一级压死人，枪少一支被人欺。';
     }
-    if (loy < 55) text += ' 部属的忠诚已经薄如纸——你清楚，下一次打仗，未必有人跟着你冲。';
-    if (S.fame >= 55) text += ' 你在报上、在商会、在同僚嘴里，都算个名字了。';
-    if (S.flags.final === 'keep') text += ' 你留下了这一营人。番号还在，粮饷要自己筹——路还长。';
-    if (S.flags.final === 'handover') text += ' 你交了兵，进了师部。桌上有茶，窗外有枪声，都不再与你相干。';
-    if (S.flags.final === 'money') text += ' 你带着一笔钱进了城。夜里偶尔梦见营盘，醒来只听见电扇响。';
-    if (S.flags.xi === 'central') text += ' 中央系的名单上有你的名字。';
-    if (S.flags.xi === 'local') text += ' 你跟着地方上的人走，路窄，但踏实。';
-    if (S.flags.xi === 'none') text += ' 谁的人都不是，也就谁都不替你说话。';
+    if (loy < 55) text += ' 部属的忠诚已经薄如纸——最后那段路，跟着你的人不多。';
+    if (S.fame >= 60) text += ' 报上提过你的名字，虽然提得不多。';
+    if (S.merit >= 500) text += ' 你打过的仗，够写进战史的一个脚注。';
+    if (S.flags.final === 'keep') text += ' 你始终没交兵。';
+    if (S.flags.final === 'handover') text += ' 你把兵交了，一个人回了老家。';
+    if (S.flags.final === 'money') text += ' 你带着一笔钱去了南边。';
+    if (S.flags.contact) text += ' 城里那些递话的人，后来果然来了。';
+    if (S.flags.xi === 'central') text += ' 中央系的名册上有你，到了海峡那边也还有人记得。';
+    if (S.flags.xi === 'local') text += ' 地方上那几条路，后来都断了。';
+    if (S.flags.xi === 'none') text += ' 谁的人都不是，所以谁都没替你说话。';
     return { title: title, grade: grade, rank: r.t, text: text, score: score };
   }
 
@@ -2365,7 +2925,7 @@ body.intro-mode main{padding:6px 0 40px}
     var h = '<div class="intro">' +
       '<div class="itop"><div class="iseal">烽</div>' +
       '<h1>民国烽途</h1><div class="isub">MINGUO FENGTU · 一九二六</div>' +
-      '<div class="itag">一个人，一百条枪，和三年时间</div></div>' +
+      '<div class="itag">一个人，一条枪，和二十三年</div></div>' +
 
       '<div class="isetup">' +
       '<label class="ilb">姓名</label>' +
@@ -2394,7 +2954,7 @@ body.intro-mode main{padding:6px 0 40px}
       '<p>游戏进度只存在你自己的浏览器里（localStorage），不会上传。清除浏览器数据会一并清除进度。</p></div>' +
 
       '<button class="ibtn" data-cmd="start">从民国十五年二月开始</button>' +
-      '<div class="ifoot">一九二六 — 一九二八 · 一个浏览器就能玩</div>' +
+      '<div class="ifoot">一九二六 — 一九四九 · 从排附到司令，二百八十个月</div>' +
       '</div>';
     return h;
   }
@@ -2437,8 +2997,8 @@ body.intro-mode main{padding:6px 0 40px}
       var v = document.createElement('div');
       if (!v || !v.classList || !v.style) return;
       v.className = 'monthveil';
-      v.innerHTML = '<div class="mv-inner"><div class="mv-date">民国' + gz() + '年' + S.m + '月</div>' +
-        '<div class="mv-seal">' + S.m + '</div><div class="mv-tip">' + dateStr() + ' · 月结</div></div>';
+      v.innerHTML = '<div class="mv-inner"><div class="mv-date">民国' + gz() + '年度</div>' +
+        '<div class="mv-seal">' + (S.y - 1911) + '</div><div class="mv-tip">' + S.y + ' 年度 · 岁末</div></div>';
       document.body.appendChild(v);
       setTimeout(function () { try { v.classList.add('out'); } catch (e) {} }, 620);
       setTimeout(function () { try { if (v.parentNode) v.parentNode.removeChild(v); } catch (e) {} }, 1000);
@@ -2488,6 +3048,7 @@ body.intro-mode main{padding:6px 0 40px}
       case 'pickPost': openPickOfficer(a); break;
       case 'promote': promoteOfficer(a); break;
       case 'battle': resolveBattle(a); break;
+      case 'pickBattle': if (S.ap < 1) { toast('行动力已尽'); break; } S.ap -= 1; S.battle = a; render(); break;
       case 'endmonth': endMonth(); break;
       case 'confirmEnd': closeSheet(); doEndMonth(); break;
       case 'home': homeAct(a); break;
@@ -2529,12 +3090,12 @@ body.intro-mode main{padding:6px 0 40px}
   }
 
   function openTodoList() {
-    if (!S.todos.length) { toast('本月无待办'); return; }
+    if (!S.todos.length) { toast('本年无待办'); return; }
     var h = '<h3>待办清单<button class="x" data-cmd="close">✕</button></h3><div class="lead">' + dateStr() + ' · 共 ' + S.todos.length + ' 条</div>';
     S.todos.forEach(function (t, i) {
       var d = TODO_BY_ID[t.id];
       h += '<div class="todo"><div class="th"><b>' + d.title + '</b><span class="tag">' + d.tag + '</span>' +
-        '<span class="due">须在本月交代</span></div>' +
+        '<span class="due">须在本年交代</span></div>' +
         '<p>' + d.body + '</p><div class="go"><button class="btn sm" data-cmd="todo" data-arg="' + i + '">处置</button></div></div>';
     });
     sheet(h);
@@ -2594,13 +3155,17 @@ body.intro-mode main{padding:6px 0 40px}
     }
     if (q.battle) { S.battle = 'longtan'; go('zhanshi'); }
     if (q.view) go(q.view);
+    if (q.sub && q.view) { S.sub[q.view] = q.sub; render(); }
     if (q.officer) openOfficer(q.officer);
     if (q.todos) openTodoList();
     if (q.owe) S.flags.owe = Math.max(0, +q.owe | 0);
-    if (q.rank) S.rank = Math.max(0, Math.min(RANKS.length - 1, +q.rank | 0));
-    if (q.rank) S.rank = Math.max(0, Math.min(RANKS.length - 1, +q.rank | 0));
+    if (q.rank) {
+      S.rank = Math.max(0, Math.min(RANKS.length - 1, +q.rank | 0));
+      S.troops = Math.round(RANKS[S.rank].cap * 0.85);
+    }
+    if (q.year) { S.y = +q.year; S.turn = S.y - 1926; }
     if (q.ev && TODO_BY_ID[q.ev]) { addTodo(q.ev); render(); openTodo(S.todos.length - 1); }
-    if (q.end) { S.y = 1928; S.m = 6; S.over = makeEnding(); render(); }
+    if (q.end) { S.y = 1949; S.over = makeEnding(); render(); }
     if (q.fresh || q.intro) { renderNav(); render(); }
     if (q.sheet === 'posts') openPosts();
     if (q.sheet === 'assign') openPickOfficer('junxu');
