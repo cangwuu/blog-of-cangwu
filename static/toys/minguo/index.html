@@ -719,15 +719,33 @@ body.intro-mode main{padding:6px 0 40px}
 .sbtn:disabled{opacity:.4}
 .fine{font-size:10.5px;color:#8a8172;line-height:1.7;margin:6px 0 0}
 
-/* 超宽屏（≥1500）：再放宽一档，别让两边留大片黑 */
+/* 超宽屏（≥1500）：纸面再放宽，正文改三栏，字号再大一档 */
 @media (min-width:1500px){
   .phone{max-width:1440px}
   main{padding:26px 40px 70px}
+  #main{columns:3;column-gap:24px}
+  #main.single{columns:2}
   .intro{max-width:1240px;grid-template-columns:minmax(0,1fr) 520px;column-gap:76px}
   .intro h1{font-size:66px}
   header{padding:18px 36px 15px}
   .brand{font-size:25px}
   .nav{gap:64px}
+  .sec h2{font-size:16px}
+  .card{padding:18px 20px}
+  .act b{font-size:15px}
+  .act em{font-size:12px}
+  .todo .tb{font-size:13px;line-height:1.9}
+  .todo .ti{font-size:15px}
+  .roster .nm b{font-size:15px}
+  .res .v b{font-size:25px}
+}
+
+/* 更宽屏（≥1700）：纸面 1600，两侧只留 160 */
+@media (min-width:1700px){
+  .phone{max-width:1600px}
+  main{padding:30px 48px 80px}
+  #main{column-gap:28px}
+  .intro{max-width:1360px}
 }
 
 </style>
@@ -974,13 +992,31 @@ body.intro-mode main{padding:6px 0 40px}
     if (S && S._demo) return;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 无痕模式忽略 */ }
   }
+  function migrateSave(s) {
+    var f = fresh();
+    if (!s || typeof s !== 'object') return f;
+    Object.keys(f).forEach(function (k) { if (s[k] === undefined || s[k] === null) s[k] = f[k]; });
+    if (!s.fac || typeof s.fac !== 'object') s.fac = f.fac;
+    ['zy', 'gui', 'yue', 'xi'].forEach(function (k) {
+      if (typeof s.fac[k] !== 'number') s.fac[k] = f.fac[k];
+    });
+    if (!s.rel || typeof s.rel !== 'object') s.rel = f.rel;
+    if (!s.side) s.side = 'zy';
+    if (!s.flags || typeof s.flags !== 'object') s.flags = {};
+    if (!s.stats || typeof s.stats !== 'object') s.stats = f.stats;
+    if (!Array.isArray(s.todos)) s.todos = [];
+    if (!Array.isArray(s.officers) || !s.officers.length) s.officers = f.officers;
+    if (typeof s.contact !== 'number') s.contact = 0;
+    return s;
+  }
+
   function loadLocal() {
     try {
       var raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
       var o = JSON.parse(raw);
       if (!o || !o.officers) return false;
-      S = o;
+      S = migrateSave(o);
       return true;
     } catch (e) { return false; }
   }
