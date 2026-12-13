@@ -460,6 +460,97 @@ nav button.on b{font-weight:600}
   .chip.pending .cnt{font-size:14px}
 }
 
+
+/* =========================================================
+   动效：入场 / 盖章 / 翻月 / 结算
+   ========================================================= */
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+@keyframes stampDown{
+  0%{opacity:0;transform:rotate(-16deg) scale(2.6)}
+  55%{opacity:1;transform:rotate(-9deg) scale(.92)}
+  75%{transform:rotate(-9deg) scale(1.04)}
+  100%{opacity:1;transform:rotate(-9deg) scale(1)}
+}
+@keyframes slamIn{
+  0%{opacity:0;transform:translateY(-46px) scale(1.7)}
+  62%{opacity:1;transform:translateY(3px) scale(.97)}
+  100%{opacity:1;transform:none}
+}
+@keyframes sealShake{0%,100%{transform:none}20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-1px)}80%{transform:translateX(1px)}}
+@keyframes navPop{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes veilIn{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+@keyframes veilOut{to{opacity:0;transform:translateY(18px)}}
+
+#main .sec{animation:rise .42s cubic-bezier(.22,.8,.32,1) backwards}
+#main .card,#main .battlebox,#main .kin{animation:popIn .34s ease backwards;animation-delay:inherit}
+
+/* 结果卡上的朱印 */
+.result.sealed{position:relative;padding-right:52px}
+.result.sealed:before{
+  content:"批";position:absolute;right:10px;top:9px;width:34px;height:34px;
+  display:grid;place-items:center;border:2px solid #a5342d;color:#a5342d;
+  font-family:var(--kai);font-size:19px;line-height:1;border-radius:3px;
+  transform:rotate(-9deg);opacity:.92;animation:stampDown .52s cubic-bezier(.2,.9,.3,1) both;
+  box-shadow:inset 0 0 0 1px rgba(165,52,45,.35);
+}
+.result.sealed .deltas{padding-right:0}
+
+/* 结局大字：砸下来 */
+.ending .grade{animation:slamIn .75s cubic-bezier(.2,.9,.25,1) both;animation-delay:.12s}
+.ending .big{animation:rise .5s ease both}
+.ending .tally{animation:rise .5s ease .28s both}
+.ending .txt{animation:rise .5s ease .2s both}
+.ending .grade{transform-origin:center top}
+.ending.over .grade{animation:slamIn .75s cubic-bezier(.2,.9,.25,1) both,sealShake .5s ease .8s}
+
+/* 底栏切换的小弹动 */
+nav button.on svg{animation:navPop .34s cubic-bezier(.3,1.4,.5,1)}
+nav button.on b{animation:rise .3s ease}
+
+/* 章节标题那道红杠展开 */
+.sechead h2:before{animation:ruleIn .45s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes ruleIn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* 弹层里的按钮/选项入场 */
+.sheet .opt,.sheet .btn{animation:rise .3s ease backwards}
+.sheet .opt:nth-child(1){animation-delay:.04s}
+.sheet .opt:nth-child(2){animation-delay:.09s}
+.sheet .opt:nth-child(3){animation-delay:.14s}
+.sheet .opt:nth-child(4){animation-delay:.19s}
+.sheet .opt:nth-child(5){animation-delay:.24s}
+
+/* 翻月的一页纸 */
+.monthveil{
+  position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 40%,rgba(28,34,29,.86),rgba(14,17,15,.94));
+  animation:veilIn .3s ease both;
+}
+.monthveil .mv-inner{text-align:center;animation:rise .5s cubic-bezier(.2,.8,.3,1) both}
+.monthveil .mv-date{font-family:var(--kai);font-size:26px;letter-spacing:6px;color:#f2e7cf}
+.monthveil .mv-seal{
+  width:64px;height:64px;margin:14px auto 10px;display:grid;place-items:center;
+  border:2px solid #c04a3f;color:#e8b7ad;font-family:var(--kai);font-size:30px;
+  transform:rotate(-9deg);animation:stampDown .55s cubic-bezier(.2,.9,.3,1) .18s both;
+}
+.monthveil .mv-tip{font-size:11px;letter-spacing:3px;color:#93a08c}
+.monthveil.out{animation:veilOut .38s ease forwards}
+
+/* 悬停/按压手感（桌面） */
+.act,.opt,.btn,.chip.save,.roster .row,.list .row,.kin .act2{transition:transform .12s ease,box-shadow .15s ease,border-color .15s ease,background .15s ease}
+@media (hover:hover){
+  .act:hover,.opt:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(90,70,40,.14)}
+  .btn:hover{transform:translateY(-1px)}
+  .roster .row:hover,.list .row:hover{background:rgba(255,253,246,.7)}
+  .kin .act2:hover{border-color:#a5342d;color:#a5342d}
+}
+.act:active,.opt:active,.btn:active{transform:translateY(1px) scale(.995)}
+
+/* 尊重系统的减少动态效果 */
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -1332,7 +1423,7 @@ nav button.on b{font-weight:600}
     commit();
     sheet('<h3>' + d.title + '<button class="x" data-cmd="close">✕</button></h3>' +
       '<div class="lead">处置已毕</div>' +
-      '<div class="result">' + r.text + deltaText(before) + '</div>' +
+      '<div class="result sealed">' + r.text + deltaText(before) + '</div>' +
       '<button class="btn" style="width:100%" data-cmd="close">知道了</button>');
   }
 
@@ -1514,7 +1605,7 @@ nav button.on b{font-weight:600}
     commit();
     sheet('<h3>' + b.name + '<button class="x" data-cmd="close">✕</button></h3>' +
       '<div class="lead">' + (kind === 'avoid' ? '未战' : win ? '战报 · 胜' : '战报 · 未克') + ' · ' + dateStr() + '</div>' +
-      '<div class="result">' + text + deltaText(before) + '</div>' +
+      '<div class="result sealed">' + text + deltaText(before) + '</div>' +
       '<button class="btn" style="width:100%" data-cmd="close">合上战报</button>', true);
   }
 
@@ -1645,6 +1736,7 @@ nav button.on b{font-weight:600}
     if (S.y === 1928 && S.m > 6) { S.y = 1928; S.m = 6; S.over = makeEnding(); saveLocal(); render(); return; }
 
     render();
+    monthVeil();
     openMonthSheet(notes);
   }
 
@@ -1716,7 +1808,7 @@ nav button.on b{font-weight:600}
     log(text.slice(0, 40));
     commit();
     sheet('<h3>家宅<button class="x" data-cmd="close">✕</button></h3><div class="lead">' + dateStr() + '</div>' +
-      '<div class="result">' + text + deltaText(before) + '</div>' +
+      '<div class="result sealed">' + text + deltaText(before) + '</div>' +
       '<button class="btn" style="width:100%" data-cmd="close">合上</button>');
   }
 
@@ -1730,12 +1822,32 @@ nav button.on b{font-weight:600}
       S.view === 'jiazhai' ? viewJiazhai() :
       S.view === 'more' ? viewMore() : viewShuai();
     $('#main').innerHTML = v;
-    $('#main').className = (S.view === 'bianzhi' || S.view === 'zhanshi' || S.view === 'more') ? 'single' : '';
+    $('#main').className = (S.over || S.view === 'bianzhi' || S.view === 'zhanshi' || S.view === 'more') ? 'single' : '';
     var btns = document.querySelectorAll('nav button');
     for (var i = 0; i < btns.length; i++) {
       btns[i].className = btns[i].getAttribute('data-tab') === S.view && !S.over ? 'on' : '';
     }
+    // 章节错峰入场
+    var secs = document.querySelectorAll('#main .sec');
+    for (var k = 0; k < secs.length; k++) {
+      secs[k].style.animationDelay = Math.min(k * 55, 260) + 'ms';
+    }
     window.scrollTo(0, 0);
+  }
+
+  // 翻月时的一页纸：盖个日期章再揭开（测试环境里自动跳过）
+  function monthVeil() {
+    try {
+      if (!S || S._demo || typeof document === 'undefined' || !document.body) return;
+      var v = document.createElement('div');
+      if (!v || !v.classList || !v.style) return;
+      v.className = 'monthveil';
+      v.innerHTML = '<div class="mv-inner"><div class="mv-date">民国' + gz() + '年' + S.m + '月</div>' +
+        '<div class="mv-seal">' + S.m + '</div><div class="mv-tip">' + dateStr() + ' · 月结</div></div>';
+      document.body.appendChild(v);
+      setTimeout(function () { try { v.classList.add('out'); } catch (e) {} }, 620);
+      setTimeout(function () { try { if (v.parentNode) v.parentNode.removeChild(v); } catch (e) {} }, 1000);
+    } catch (e) { /* 无 DOM 时忽略 */ }
   }
 
   var NAV = [
@@ -1860,7 +1972,7 @@ nav button.on b{font-weight:600}
     if (q.view) go(q.view);
     if (q.officer) openOfficer(q.officer);
     if (q.todos) openTodoList();
-    if (q.end) { S.over = makeEnding(); render(); }
+    if (q.end) { S.y = 1928; S.m = 6; S.over = makeEnding(); render(); }
     if (q.fresh) { renderNav(); render(); }
     if (q.sheet === 'posts') openPosts();
     if (q.sheet === 'assign') openPickOfficer('junxu');
