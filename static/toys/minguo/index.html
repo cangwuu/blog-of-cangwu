@@ -719,6 +719,17 @@ body.intro-mode main{padding:6px 0 40px}
 .sbtn:disabled{opacity:.4}
 .fine{font-size:10.5px;color:#8a8172;line-height:1.7;margin:6px 0 0}
 
+/* 超宽屏（≥1500）：再放宽一档，别让两边留大片黑 */
+@media (min-width:1500px){
+  .phone{max-width:1440px}
+  main{padding:26px 40px 70px}
+  .intro{max-width:1240px;grid-template-columns:minmax(0,1fr) 520px;column-gap:76px}
+  .intro h1{font-size:66px}
+  header{padding:18px 36px 15px}
+  .brand{font-size:25px}
+  .nav{gap:64px}
+}
+
 </style>
 </head>
 <body>
