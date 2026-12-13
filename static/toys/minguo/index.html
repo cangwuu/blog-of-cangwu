@@ -3296,9 +3296,9 @@ body.intro-mode main{padding:6px 0 40px}
       case 'endingLog': openLogSheet(); break;
       case 'disclaimer': openDisclaimer(); break;
       case 'facsheet': openFaction(); break;
-      case 'person': openPerson(btn.dataset.arg); break;
-      case 'visitp': meetPerson(btn.dataset.arg, 0); break;
-      case 'banquetp': meetPerson(btn.dataset.arg, 1); break;
+      case 'person': openPerson(el.getAttribute('data-arg')); break;
+      case 'visitp': meetPerson(el.getAttribute('data-arg'), 0); break;
+      case 'banquetp': meetPerson(el.getAttribute('data-arg'), 1); break;
       case 'baima': baimaTo(a); break;
       case 'switchside': switchSide(a); break;
       case 'close': closeSheet(); break;
@@ -3354,16 +3354,16 @@ body.intro-mode main{padding:6px 0 40px}
     var att = personAtt(p);
     var mine = p.fac === S.side;
     var h = '<h3>' + p.name + '<button class="x" data-cmd="close">✕</button></h3>' +
-      '<p class="sub">' + facName(p.fac) + ' · ' + p.post + ' · 年 ' + p.age + '</p>' +
-      '<p class="sub">部队番号 · ' + p.unit + '</p>';
-    h += '<div class="oc">' +
-      '<div class="oport" style="width:96px">' + portrait(p) +
-      '<div class="ocap">' + p.coat + '</div></div>' +
-      '<div class="ok">' +
-      '<div class="pname"><b>' + p.name + '</b><span class="tag">' + (mine ? '本派' : facName(p.fac)) + '</span></div>' +
-      '<p class="onote">' + p.note + '</p></div></div>';
-    h += '<div class="attrow"><span>对你的态度</span><div class="meter"><s><i style="width:' + att + '%"></i></s><b>' +
-      Math.round(att) + ' / 100</b></div></div>';
+      '<p class="sub">' + facName(p.fac) + ' · ' + p.post + '</p>';
+    h += '<div class="person">' +
+      '<div class="portrait">' + portrait(p) + '<div class="cap">' + p.coat + '</div></div>' +
+      '<div class="pinfo">' +
+      '<div class="pname"><b>' + p.name + '</b><span class="tag ' + (mine ? 'core' : 'civ') + '">' + (mine ? '本派' : facName(p.fac)) + '</span></div>' +
+      '<div class="line">所在机关/部队：<b>' + p.unit + '</b></div>' +
+      '<div class="line">职衔：<b>' + p.post + '</b>　年齿：' + p.age + '</div>' +
+      '<div class="note">' + p.note + '</div>' +
+      '</div></div>';
+    h += '<div class="stats2"><div class="s">' + bar('对你的态度', att, 100, 'moral') + '</div></div>';
     h += '<div class="fbtns" style="margin-top:10px">' +
       '<button class="sbtn" data-cmd="visitp" data-arg="' + id + '"' + (S.ap < 1 || S.silver < 8 ? ' disabled' : '') + '>投帖 · 1 行动 · 8 元</button>' +
       '<button class="sbtn red" data-cmd="banquetp" data-arg="' + id + '"' + (S.ap < 1 || S.silver < 26 ? ' disabled' : '') + '>宴请 · 1 行动 · 26 元</button>' +
