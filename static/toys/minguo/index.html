@@ -953,9 +953,10 @@ body.intro-mode main{padding:6px 0 40px}
       '<span class="right">行动力 ' + S.ap + ' / ' + apMax() + '</span></div><div class="acts">';
     ACTIONS.forEach(function (a) {
       var need = (typeof a.silver === 'function') ? a.silver() : a.silver;
-      var dis = S.ap < 1 || (need && S.silver < need);
+      var locked = a.minRank && S.rank < a.minRank;
+      var dis = locked || S.ap < 1 || (need && S.silver < need);
       h += '<button class="act' + (dis ? ' disabled' : '') + '" data-cmd="act" data-arg="' + a.id + '"' + (dis ? ' disabled' : '') + '>' +
-        '<span class="cost">行动 1</span><i class="ic">' + a.ic + '</i><b>' + a.name + '</b><em>' + (typeof a.note === 'function' ? a.note() : a.note) + '</em></button>';
+        '<span class="cost">行动 1</span><i class="ic">' + a.ic + '</i><b>' + a.name + '</b><em>' + (typeof a.note === 'function' ? a.note() : a.note) + (locked ? ' · 需任' + RANKS[a.minRank].s : '') + '</em></button>';
     });
     h += '</div></div>';
 
@@ -1101,6 +1102,7 @@ body.intro-mode main{padding:6px 0 40px}
       '<p><b>晋升</b> 战功、上峰信任、声望三者达标，月底自会转来委任状。</p>' +
       '<p><b>心腹</b> 军需、军械、文书、警卫四职皆要害。忠诚低者掌钱掌枪，迟早出事；忠诚高者安插上去，月月有进项。</p>' +
       '<p><b>战事</b> 北伐数战，强攻、侧击、固守、避战各有利弊。战功够了才谈得上编制与官阶。</p>' +
+      '<p><b>后期</b> 民国十六年秋起，裁兵令、团部节敬、派系拉拢、甄别名单、军法会审轮番上门；十七年三月开拔、四月整编、六月最后一着棋。</p>' +
       '<p><b>结局</b> 民国十七年六月，北伐告一段落，届时结算你这三年的功名与实力。</p>' +
       '</div></div>';
     h += '<div class="sec"><div class="sechead"><h2>本局</h2><span class="sub">一个人 · 一局</span></div><div class="card list">' +
@@ -1216,6 +1218,34 @@ body.intro-mode main{padding:6px 0 40px}
           ? '饷银一叠叠点到兵手里。有人捏着钱不撒手，有人当场就红了眼。欠了 ' + owe + ' 个月的饷，清了。'
           : '伙房杀了猪，全排吃得满嘴油。老班长凑过来：「排长，这回像个当官的样。」' };
       } },
+    { id: 'dianyan', ic: '验', name: '点验人马', minRank: 2, silver: 6, note: '信任 +3 · 战功 +1 · 银元 -6', run: function () {
+      S.trust = clamp(S.trust + ri(2, 4), 0, 100);
+      S.merit += 1;
+      S.silver -= 6;
+      S.train = clamp(S.train + 1, 0, 100);
+      log('你把枪、人、账三样点了一遍，具文上报。');
+      return { text: '花名册对着枪架点了一遍，缺三支枪、七个名额。你在报告上写「实有」，又添一句「枪械待补」。团部批了「知照」。' };
+    } },
+    { id: 'baoju', ic: '举', name: '保举部下', minRank: 3, silver: 30, note: '部属忠诚 +6 · 战功 +2 · 银元 -30', run: function () {
+      var pool = S.officers.filter(function (o) { return o.gd < GRADE.length - 1; }).sort(function (a, b) { return b.loy - a.loy; });
+      if (!pool.length) { toast('部下的军衔已到顶'); return 'abort'; }
+      var o = pool[0];
+      S.silver -= 30;
+      o.gd += 1;
+      o.merit += 2;
+      o.loy = clamp(o.loy + 6, 0, 100);
+      S.merit += 2;
+      o.hist.push('1928年 经本官保举，晋' + GRADE[o.gd] + '。');
+      log('你保举' + o.name + '晋' + GRADE[o.gd] + '，全排都看着。', true);
+      return { text: '保举的呈文递上去半个月，批下来了。' + o.name + '换上新的领章，站在队前，眼眶有点红。当晚他提着两瓶酒来，你只让他把酒分给弟兄们。' };
+    } },
+    { id: 'yingchou', ic: '酬', name: '官场应酬', minRank: 4, silver: 40, note: '声望 +6 · 信任 +3 · 银元 -40', run: function () {
+      S.silver -= 40;
+      S.fame = clamp(S.fame + ri(5, 7), 0, 100);
+      S.trust = clamp(S.trust + ri(2, 4), 0, 100);
+      log('你在城里摆了两桌，请的都是用得着的人。');
+      return { text: '两桌酒，一桌是团部的参谋副官，一桌是县里的商会。散席时人人都说「改日再叙」，你知道这句改日多半是真的。' };
+    } },
     { id: 'appoint', ic: '插', name: '安插心腹', note: '调换要害职位', run: function () { openPosts(); return null; } },
     { id: 'home', ic: '书', name: '家书一封', note: '士气 +3 · 眷属情分', run: function () {
       S.morale = clamp(S.morale + 3, 0, 100);
@@ -1231,6 +1261,7 @@ body.intro-mode main{padding:6px 0 40px}
   function doAction(id) {
     var a = ACT_BY_ID[id];
     if (!a) return;
+    if (a.minRank && S.rank < a.minRank) { toast('官阶未到，这事轮不着你'); return; }
     if (S.ap < 1) { toast('行动力已尽，须待下月'); return; }
     if (a.silver && S.silver < a.silver) { toast('银元不足'); return; }
     var before = snap();
@@ -1623,6 +1654,190 @@ body.intro-mode main{padding:6px 0 40px}
           return { text: '你什么也没说。谣言在团部传了半个月，渐渐变成「此人不好相与」。' };
         } }
       ] },
+    { id: 'caijun', tag: '军令', title: '裁兵令', once: true,
+      cond: function (st) { return st.y >= 1927 && st.m >= 8; },
+      body: '团部转来裁兵令：各连按原额裁去一成，名单三日内报上去。',
+      opts: [
+        { label: '照办，按名点裁', note: '兵员 -28 · 信任 +6', run: function () {
+          S.troops = Math.max(20, S.troops - 28); S.trust = clamp(S.trust + 6, 0, 100);
+          log('裁兵令下来了，你照着名单点了二十八个人走。', true);
+          return { text: '点到名的兵领了路费，站在营门口不肯走。你让人把剩下的口粮分了一半给他们。' };
+        } },
+        { label: '以老弱充数，留下能打的', note: '兵员 -8 · 训练 +4 · 信任 -4', run: function () {
+          S.troops = Math.max(20, S.troops - 8); S.train = clamp(S.train + 4, 0, 100); S.trust = clamp(S.trust - 4, 0, 100);
+          return { text: '名单上写的是老弱病残，走的也真是他们。团部来人点数，你在旁边陪笑，手心全是汗。' };
+        } },
+        { label: '送一笔钱，请缓行', note: '银元 -120 · 信任 +8', run: function () {
+          if (S.silver < 120) { S.trust = clamp(S.trust - 6, 0, 100); return { text: '你凑不出这笔钱。团部的人等了两天，冷着脸走了。' }; }
+          S.silver -= 120; S.trust = clamp(S.trust + 8, 0, 100);
+          return { text: '一百二十元送进团部。裁兵令改成「暂缓」，谁都知道这暂缓值多少钱。' };
+        } }
+      ] },
+    { id: 'suohui', tag: '官场', title: '团部节敬', once: true,
+      cond: function (st) { return st.y >= 1927 && st.rank >= 2; },
+      body: '团部副官上门，说年节将至，各营连「照例」都有节敬。话里话外，数目是三百。',
+      opts: [
+        { label: '如数奉上', note: '银元 -150 · 信任 +10', run: function () {
+          if (S.silver < 150) { S.trust = clamp(S.trust - 8, 0, 100); return { text: '你把能凑的都凑了，还差一截。副官的笑淡了，账却记下了。' }; }
+          S.silver -= 150; S.trust = clamp(S.trust + 10, 0, 100); S.fame = clamp(S.fame - 2, 0, 100);
+          return { text: '一百五十元用红纸包了，写上「节敬」。副官数都没数，塞进公文包，说了句「长官记得你」。' };
+        } },
+        { label: '送一半，哭穷', note: '银元 -60 · 信任 +2', run: function () {
+          S.silver -= Math.min(S.silver, 60); S.trust = clamp(S.trust + 2, 0, 100);
+          return { text: '你摊开账本给他看：欠饷两月，冬衣还没发。副官叹口气，收了一半走了。' };
+        } },
+        { label: '推说没有，把他顶回去', note: '信任 -9 · 声望 +3', run: function () {
+          S.trust = clamp(S.trust - 9, 0, 100); S.fame = clamp(S.fame + 3, 0, 100);
+          return { text: '你说营里连草鞋都凑不齐，哪来的节敬。副官冷笑一声，回去的路上大概已经想好了怎么说你。' };
+        } }
+      ] },
+    { id: 'paixi', tag: '派系', title: '派系拉拢', once: true,
+      cond: function (st) { return st.y >= 1927 && st.rank >= 3; },
+      body: '两位老同学同时递话来：一位在中央系里管事，一位跟着地方实力派。都说「自己人，帮衬一把」。',
+      opts: [
+        { label: '靠向中央系', note: '信任 +8 · 声望 -3', run: function () {
+          S.trust = clamp(S.trust + 8, 0, 100); S.fame = clamp(S.fame - 3, 0, 100); S.flags.xi = 'central';
+          log('你在中央系的名单上按了手印。', true);
+          return { text: '手印按下去的时候，你想的是「总算有个靠山」。回来的路上又想起母亲那句「做官不如做人」。' };
+        } },
+        { label: '靠向地方实力派', note: '兵员 +20 · 信任 -5', run: function () {
+          S.troops = Math.min(rankObj().cap, S.troops + 20); S.trust = clamp(S.trust - 5, 0, 100); S.flags.xi = 'local';
+          return { text: '地方上的那位给你补了二十个兵、一批旧枪。中央系的人从此见你，话少了一半。' };
+        } },
+        { label: '两边不沾，只谈军务', note: '信任 -3 · 声望 +2', run: function () {
+          S.trust = clamp(S.trust - 3, 0, 100); S.fame = clamp(S.fame + 2, 0, 100); S.flags.xi = 'none';
+          return { text: '你回了两封信，都只谈操练和枪械。两边都觉得你「不识抬举」，也都还留着一条线。' };
+        } }
+      ] },
+    { id: 'zhengbian', tag: '政工', title: '甄别名单', once: true,
+      cond: function (st) { return st.y >= 1927 && st.rank >= 2; },
+      body: '政工处要各连报一份「思想不稳」的名单，说明天就要。',
+      opts: [
+        { label: '照实报上去', note: '信任 +6 · 部属忠诚 -4', run: function () {
+          S.trust = clamp(S.trust + 6, 0, 100); S.officers.forEach(function (o) { o.loy = clamp(o.loy - 4, 0, 100); });
+          log('名单交上去了，营里安静了几天。', true);
+          return { text: '名单上有两个班长，平时话多。第二天他们就不见了，铺盖还在。兵们看你的眼神，变了。' };
+        } },
+        { label: '交几个已离营的名字', note: '信任 -4 · 部属忠诚 +3', run: function () {
+          S.trust = clamp(S.trust - 4, 0, 100); S.officers.forEach(function (o) { o.loy = clamp(o.loy + 3, 0, 100); });
+          return { text: '你报了三个早就跑了的名字。政工处的人核对半晌，说「再查」。兵们不知道这事，只知道你最近没抓人。' };
+        } },
+        { label: '顶着不交', note: '信任 -10 · 声望 +4', run: function () {
+          S.trust = clamp(S.trust - 10, 0, 100); S.fame = clamp(S.fame + 4, 0, 100);
+          return { text: '你说本连没有这种人。政工处的干事盯了你很久，最后在本子上写了几个字，你看不清。' };
+        } }
+      ] },
+    { id: 'huabian', tag: '兵变', title: '哗变余波', once: true,
+      cond: function (st) { return st.y >= 1927 && st.morale < 58; },
+      body: '夜里三排有人聚在伙房，说要「找排长把话说清楚」。天亮时人散了，枪少了两支。',
+      opts: [
+        { label: '抓带头的人，军法从事', note: '训练 +5 · 士气 -10 · 声望 +3', run: function () {
+          S.train = clamp(S.train + 5, 0, 100); S.morale = clamp(S.morale - 10, 0, 100); S.fame = clamp(S.fame + 3, 0, 100);
+          return { text: '两个带头的绑在操场旗杆下，全营看着打。没人再敢聚，可操场上的口令声，从此虚了。' };
+        } },
+        { label: '补饷、加菜，把话听进去', note: '银元 -50 · 士气 +10 · 部属忠诚 +4', run: function () {
+          S.silver = Math.max(0, S.silver - 50); S.morale = clamp(S.morale + 10, 0, 100);
+          S.officers.forEach(function (o) { o.loy = clamp(o.loy + 4, 0, 100); });
+          return { text: '你把三排的人叫到伙房，听他们说完，然后当场把欠的饷补了、让伙房杀鸡。走的时候有个兵说：「排长，早这么办不就完了。」' };
+        } },
+        { label: '报请调离，把事推给上面', note: '信任 -8 · 士气 +5', run: function () {
+          S.trust = clamp(S.trust - 8, 0, 100); S.morale = clamp(S.morale + 5, 0, 100);
+          return { text: '呈文递上去，团部回「着该连自行整顿」。整顿了半个月，兵们照旧，只是不再当着你的面说。' };
+        } }
+      ] },
+    { id: 'junfa2', tag: '军法', title: '军法会审', once: true,
+      cond: function (st) { return st.y >= 1927 && st.rank >= 2; },
+      body: '军械库那批短少的枪，查到是你营里一个排长经的手。军法处来人，问你要个说法。',
+      opts: [
+        { label: '自己顶下，说是本官失察', note: '信任 +8 · 银元 -100 · 战功 +3', run: function () {
+          S.trust = clamp(S.trust + 8, 0, 100); S.silver = Math.max(0, S.silver - 100); S.merit += 3;
+          var o = S.officers[0]; if (o) o.loy = clamp(o.loy + 10, 0, 100);
+          log('你把军械短少的事顶了下来，罚俸三月。', true);
+          return { text: '你说是自己点验不严，与排长无涉。罚俸三月、记过一次。那个排长在门外站着，一句话也说不出来。' };
+        } },
+        { label: '推给下属，保住自己', note: '信任 +3 · 部属忠诚 -12', run: function () {
+          S.trust = clamp(S.trust + 3, 0, 100); S.officers.forEach(function (o) { o.loy = clamp(o.loy - 12, 0, 100); });
+          return { text: '排长被带走的时候回头看了你一眼。军法处的人满意地合上卷宗，营里从此没人敢跟你多说一句话。' };
+        } },
+        { label: '据实呈报，请从轻发落', note: '信任 -5 · 声望 +4', run: function () {
+          S.trust = clamp(S.trust - 5, 0, 100); S.fame = clamp(S.fame + 4, 0, 100);
+          return { text: '你把事情原原本本报了，附一句「该员素无劣迹，请从轻」。军法处判了撤职留任，你保住了人，也得罪了人。' };
+        } }
+      ] },
+    { id: 'tongzhi', tag: '人事', title: '阵亡通知书', once: true,
+      cond: function (st) { return st.y >= 1928; },
+      body: '一排送回来七封阵亡通知书。照例每封抚恤二十元，可账上只够发一半。',
+      opts: [
+        { label: '自己垫上，一封不少', note: '银元 -60 · 部属忠诚 +8 · 士气 +5', run: function () {
+          S.silver = Math.max(0, S.silver - 60);
+          S.officers.forEach(function (o) { o.loy = clamp(o.loy + 8, 0, 100); }); S.morale = clamp(S.morale + 5, 0, 100);
+          log('你垫了六十元，七封抚恤一封不少地发了出去。', true);
+          return { text: '七户人家，你一家一家走。最后一户是个瞎眼老太太，摸着银元问：「我儿呢？」你说，他走在最前面。' };
+        } },
+        { label: '按实数发，剩下的打欠条', note: '部属忠诚 -3 · 声望 -2', run: function () {
+          S.officers.forEach(function (o) { o.loy = clamp(o.loy - 3, 0, 100); }); S.fame = clamp(S.fame - 2, 0, 100);
+          return { text: '欠条盖着你的私章。有人收下了，有人把欠条撕了扔在你脚下。' };
+        } },
+        { label: '往上递，等上面批', note: '信任 -4 · 士气 -4', run: function () {
+          S.trust = clamp(S.trust - 4, 0, 100); S.morale = clamp(S.morale - 4, 0, 100);
+          return { text: '呈文递上去，批下来「候核」。七户人家在营门口等了一个月，等成了白纸上的一个数字。' };
+        } }
+      ] },
+    { id: 'kaihua', tag: '军令', title: '开拔令', once: true,
+      body: '团部命令：本部三日内开拔，驰援前线。军需处只发一半开拔费，粮弹自筹。',
+      opts: [
+        { label: '抢先出发，抢头功', note: '战功 +9 · 兵员 -25 · 训练 -10', run: function () {
+          S.merit += 9; S.troops = Math.max(20, S.troops - 25); S.train = clamp(S.train - 10, 0, 100);
+          S.flags.kaihua = 'rush';
+          log('你带着全排连夜开拔，赶在友军前头。', true);
+          return { text: '三天路走成两天，到了地方人困马乏，掉队的、中暑的、开小差的，二十五个。可团部的嘉奖令上，头一个名字是你。' };
+        } },
+        { label: '按部就班，稳着走', note: '战功 +4 · 兵员 -8', run: function () {
+          S.merit += 4; S.troops = Math.max(20, S.troops - 8); S.flags.kaihua = 'steady';
+          return { text: '该歇就歇，该埋锅就埋锅。到地方时友军已经打了两天，你们接的是个现成的阵地。没人夸你，也没人死。' };
+        } },
+        { label: '托病拖延，让别人先去', note: '信任 -10 · 银元 +40', run: function () {
+          S.trust = clamp(S.trust - 10, 0, 100); S.silver += 40; S.flags.kaihua = 'delay';
+          return { text: '你报了病，把开拔费的一半扣下来周转。上面没说什么，只是点名的时候，念到你的名字顿了一下。' };
+        } }
+      ] },
+    { id: 'zhengji', tag: '军令', title: '整编点验', once: true,
+      body: '师部派员点验，说是「核实员额、清理空饷」。来的人带了尺子、算盘和一本新册子。',
+      opts: [
+        { label: '全员到齐，一个不虚', note: '信任 +8 · 兵员 -6', run: function () {
+          S.trust = clamp(S.trust + 8, 0, 100); S.troops = Math.max(20, S.troops - 6); S.flags.zhengji = 'honest';
+          log('点验的人当场核了员额，你的册子一个不虚。', true);
+          return { text: '点验官把每个人从头看到脚，最后在本子上写「实数相符」，签了字。走的时候他说：「你这营，少见。」' };
+        } },
+        { label: '虚报空额，吃一份空饷', note: '银元 +60 · 信任 -8 · 部属忠诚 -4', run: function () {
+          S.silver += 60; S.trust = clamp(S.trust - 8, 0, 100); S.officers.forEach(function (o) { o.loy = clamp(o.loy - 4, 0, 100); });
+          S.flags.zhengji = 'fake';
+          return { text: '册子上多报了二十个名字，点验官收了红包照数画卯。六十元进了你的抽屉，你锁上抽屉的时候，手有点抖。' };
+        } },
+        { label: '顺便裁掉老弱', note: '兵员 -40 · 训练 +5 · 信任 +3', run: function () {
+          S.troops = Math.max(20, S.troops - 40); S.train = clamp(S.train + 5, 0, 100); S.trust = clamp(S.trust + 3, 0, 100);
+          S.flags.zhengji = 'trim';
+          return { text: '四十个老弱发了遣散费，营里一下子清净了。剩下的都是能跑能打的，只是夜里站岗，听见老兵的名字，没人应。' };
+        } }
+      ] },
+    { id: 'mingyun', tag: '结局', title: '最后一步棋', once: true,
+      body: '北伐告成，裁军之议已定。团部传话：番号可以留，也可以交；留则自筹粮饷，交则另有任用。三天内回话。',
+      opts: [
+        { label: '留兵，保住这一营人', note: '战功 +8 · 结局加分', run: function () {
+          S.merit += 8; S.flags.finalScore = 60; S.flags.final = 'keep';
+          S.troops = Math.min(rankObj().cap, S.troops + 30);
+          log('你在回话上写了「职部愿留」。', true);
+          return { text: '你回了四个字：职部愿留。粮饷自己想办法，兵是自己带出来的。走出团部时天已经黑了，营盘里的灯一盏盏亮着。' };
+        } },
+        { label: '交出兵权，换个位置', note: '信任 +10 · 结局加分', run: function () {
+          S.trust = clamp(S.trust + 10, 0, 100); S.flags.finalScore = 45; S.flags.final = 'handover';
+          return { text: '你交了番号，换了张调令，去师部当个闲职参谋。临走那天全营列队送你，没人说话，只有枪托碰地的声音。' };
+        } },
+        { label: '趁乱敛一笔，走仕途', note: '银元 +80 · 结局减分', run: function () {
+          S.silver += 80; S.flags.finalScore = -40; S.flags.final = 'money';
+          return { text: '你把军械、马匹、存粮折成一笔钱，塞进自己口袋。交了番号，进了城里的机关。街上的人都说你「识时务」。' };
+        } }
+      ] },
     { id: 'nvjia', tag: '家宅', title: '绸庄说媒',
       body: '城里绸缎庄的东家托人来提亲，愿以女儿相许，陪嫁一笔不小的妆奁。',
       opts: [
@@ -1658,6 +1873,12 @@ body.intro-mode main{padding:6px 0 40px}
       var weighted = [];
       pool.forEach(function (d) {
         var w = 2;
+        var LATE = { caijun: 1, suohui: 1, paixi: 1, zhengbian: 1, huabian: 1, junfa2: 1, tongzhi: 1 };
+        var EARLY = { shangtuan: 1, tufei: 1, tongxue: 1, junyi: 1, linbu: 1, nvjia: 1 };
+        if (LATE[d.id]) w = 5;
+        if (EARLY[d.id] && S.y >= 1927) w = 1;
+        if (d.once && S.flags['ev_' + d.id]) w = 0;
+        if (d.cond && !d.cond(S)) w = 0;
         if (d.id === 'qianxiang' && S.flags.owe) w = 6;
         if (d.id === 'bingbian' && S.morale < 50) w = 6;
         if (d.id === 'jiaxin' && S.rel.mother.hp < 45) w = 6;
@@ -1725,6 +1946,7 @@ body.intro-mode main{padding:6px 0 40px}
     var before = snap();
     var r = opt.run();
     S.todos.splice(idx, 1);
+    if (d.once) S.flags['ev_' + d.id] = 1;
     S.flags.owe = S.flags.owe || 0;
     commit();
     sheet('<h3>' + d.title + '<button class="x" data-cmd="close">✕</button></h3>' +
@@ -2024,11 +2246,21 @@ body.intro-mode main{padding:6px 0 40px}
 
     // 新待办
     rollTodos(ri(S.taskCount || 2, (S.taskCount || 2) + 1));
+    // 终局：按月固定抛出大事件
+    [[1928, 3, 'kaihua'], [1928, 4, 'zhengji'], [1928, 5, 'junfa2'], [1928, 6, 'mingyun']].forEach(function (a) {
+      if (S.y === a[0] && S.m === a[1]) addTodo(a[2]);
+    });
 
     // 晋升
     var next = RANKS[S.rank + 1];
     if (next && S.merit >= next.need[0] && S.trust >= next.need[1] && S.fame >= next.need[2]) {
       S.rank += 1;
+      var newCap = RANKS[S.rank].cap;
+      var refill = Math.round((newCap - S.troops) * 0.45);
+      if (refill > 0) {
+        S.troops = Math.min(newCap, S.troops + refill);
+        notes.push('编制扩至 ' + newCap + ' 员，新补 ' + refill + ' 人。');
+      }
       S.fame = clamp(S.fame + 3, 0, 100);
       S.trust = clamp(S.trust + 2, 0, 100);
       log('上峰转来委任状：着升' + RANKS[S.rank].t + '。', true);
@@ -2067,7 +2299,7 @@ body.intro-mode main{padding:6px 0 40px}
   function makeEnding() {
     var r = RANKS[S.rank];
     var loy = avgLoy();
-    var score = S.rank * 110 + S.merit + S.fame * 2 + Math.round(S.troops / 4) + loy + S.stats.wins * 35 + Math.round(S.trust / 2);
+    var score = S.rank * 110 + S.merit + S.fame * 2 + Math.round(S.troops / 4) + loy + S.stats.wins * 35 + Math.round(S.trust / 2) + (S.flags.finalScore || 0);
     var sm = S.scoreMul || 1;
     var grade = score >= 980 * sm ? '甲' : score >= 580 * sm ? '乙' : '丙';
     var title = '北伐既终';
@@ -2087,7 +2319,12 @@ body.intro-mode main{padding:6px 0 40px}
     }
     if (loy < 55) text += ' 部属的忠诚已经薄如纸——你清楚，下一次打仗，未必有人跟着你冲。';
     if (S.fame >= 55) text += ' 你在报上、在商会、在同僚嘴里，都算个名字了。';
-    if (S.motherDead) text += '';
+    if (S.flags.final === 'keep') text += ' 你留下了这一营人。番号还在，粮饷要自己筹——路还长。';
+    if (S.flags.final === 'handover') text += ' 你交了兵，进了师部。桌上有茶，窗外有枪声，都不再与你相干。';
+    if (S.flags.final === 'money') text += ' 你带着一笔钱进了城。夜里偶尔梦见营盘，醒来只听见电扇响。';
+    if (S.flags.xi === 'central') text += ' 中央系的名单上有你的名字。';
+    if (S.flags.xi === 'local') text += ' 你跟着地方上的人走，路窄，但踏实。';
+    if (S.flags.xi === 'none') text += ' 谁的人都不是，也就谁都不替你说话。';
     return { title: title, grade: grade, rank: r.t, text: text, score: score };
   }
 
@@ -2360,6 +2597,8 @@ body.intro-mode main{padding:6px 0 40px}
     if (q.officer) openOfficer(q.officer);
     if (q.todos) openTodoList();
     if (q.owe) S.flags.owe = Math.max(0, +q.owe | 0);
+    if (q.rank) S.rank = Math.max(0, Math.min(RANKS.length - 1, +q.rank | 0));
+    if (q.rank) S.rank = Math.max(0, Math.min(RANKS.length - 1, +q.rank | 0));
     if (q.ev && TODO_BY_ID[q.ev]) { addTodo(q.ev); render(); openTodo(S.todos.length - 1); }
     if (q.end) { S.y = 1928; S.m = 6; S.over = makeEnding(); render(); }
     if (q.fresh || q.intro) { renderNav(); render(); }
