@@ -1471,6 +1471,147 @@ body.intro-mode main{padding:6px 0 40px}
           }
           return { text: '你让吴少卿一个个去谈，把话套了出来：是隔壁连的兵在煽。你记下了名字，等机会。' };
         } }
+      ] },
+    { id: 'junfa', tag: '军械', title: '溃兵卖枪',
+      body: '一个溃兵营长找上门，说手里有三十支汉阳造，半价出手，「只要现洋，不认条子」。',
+      opts: [
+        { label: '买下三十支，补足军械', note: '银元 -45 · 训练 +6 · 兵员 +8', run: function () {
+          S.silver -= 45; S.train = clamp(S.train + 6, 0, 100); S.troops = Math.min(160, S.troops + 8);
+          log('从溃兵手里收了三十支汉阳造，连夜擦枪上油。');
+          return { text: '枪堆在院里的青石板上，锈得厉害。军械官带着人擦了一宿，第二天有个兵抱着枪说：「比原先那支顺手。」' };
+        } },
+        { label: '只买子弹，枪不要', note: '银元 -15 · 训练 +3', run: function () {
+          S.silver -= 15; S.train = clamp(S.train + 3, 0, 100);
+          return { text: '你只挑了子弹，论斤称。营长骂骂咧咧地走了，说你「不会做买卖」。' };
+        } },
+        { label: '来路不明，不买', note: '信任 +1', run: function () {
+          S.trust = clamp(S.trust + 1, 0, 100);
+          return { text: '你让卫兵把人送走。后来听说隔壁团买了一批，第二天团部就来了封查枪的公函。' };
+        } }
+      ] },
+    { id: 'zhengzhi', tag: '派系', title: '政工入营',
+      body: '党部派来一位政治指导员，要在连里办俱乐部、教唱军歌，还说「军队要讲政治」。',
+      opts: [
+        { label: '欢迎，腾出会议室', note: '信任 +4 · 士气 +4 · 训练 -2', run: function () {
+          S.trust = clamp(S.trust + 4, 0, 100); S.morale = clamp(S.morale + 4, 0, 100); S.train = clamp(S.train - 2, 0, 100);
+          S.flags.zhenggong = true;
+          log('连里挂起青天白日旗，晚上有人教唱《国民革命歌》。');
+          return { text: '晚上营里一片唱歌声，「打倒列强，打倒列强」。老兵们嫌吵，新兵倒唱得响亮。' };
+        } },
+        { label: '敷衍，只给半间柴房', note: '士气 +1', run: function () {
+          S.morale = clamp(S.morale + 1, 0, 100);
+          return { text: '你让人把柴房扫了扫。指导员皱了皱眉，还是搬了进去。' };
+        } },
+        { label: '拒之门外', note: '信任 -6 · 士气 -2', run: function () {
+          S.trust = clamp(S.trust - 6, 0, 100); S.morale = clamp(S.morale - 2, 0, 100);
+          log('你回绝了党部的政治指导员。', true);
+          return { text: '你说「军人只认长官，不认党部」。这话传到团部，有人记了一笔。' };
+        } }
+      ] },
+    { id: 'bagong', tag: '外事', title: '纱厂罢工',
+      body: '纱厂工人罢工三天，厂主请军队「维持秩序」，工人代表也来求你「莫要开枪」。',
+      opts: [
+        { label: '派兵护厂，弹压罢工', note: '银元 +40 · 信任 +5 · 声望 -8', run: function () {
+          S.silver += 40; S.trust = clamp(S.trust + 5, 0, 100); S.fame = clamp(S.fame - 8, 0, 100);
+          log('你派了一个排进厂，工人被驱散。', true);
+          return { text: '枪一响，人群就散了。厂主塞给你一个红纸包，说「长官辛苦」。街上有人在墙上写了四个字，被雨冲花了。' };
+        } },
+        { label: '居中调停，各让一步', note: '银元 -10 · 声望 +5 · 信任 -2', run: function () {
+          S.silver -= 10; S.fame = clamp(S.fame + 5, 0, 100); S.trust = clamp(S.trust - 2, 0, 100);
+          return { text: '你在厂里坐到半夜，磨出一纸字据：加两成工钱，不追究带头的。厂主骂你多事，工人给你作了个揖。' };
+        } },
+        { label: '不介入，封锁营门', note: '声望 -2', run: function () {
+          S.fame = clamp(S.fame - 2, 0, 100);
+          return { text: '你让人关了营门。外面闹了三天，第四天工人复工，工钱一文没涨。' };
+        } }
+      ] },
+    { id: 'shihuo', tag: '军需', title: '营房失火',
+      body: '半夜草料棚起火，烧了半间营房。所幸人都在，枪抢出来大半。',
+      opts: [
+        { label: '自掏银元重修', note: '银元 -30 · 士气 +7', run: function () {
+          S.silver -= 30; S.morale = clamp(S.morale + 7, 0, 100);
+          log('你出钱修了营房，士兵们自己动手砌墙。');
+          return { text: '工匠来修了三天。兵们轮班搬砖，夜里睡得踏实些——至少屋顶不漏了。' };
+        } },
+        { label: '报团部请款', note: '信任 +1 · 士气 -3', run: function () {
+          S.trust = clamp(S.trust + 1, 0, 100); S.morale = clamp(S.morale - 3, 0, 100);
+          return { text: '呈文递上去，批了「着即修复，款另核」。兵们在露天睡了半个月。' };
+        } },
+        { label: '让士兵自己动手', note: '士气 -2 · 训练 +2', run: function () {
+          S.morale = clamp(S.morale - 2, 0, 100); S.train = clamp(S.train + 2, 0, 100);
+          return { text: '你让各排自己上房修顶。活儿糙，住着漏风，可没人闲着。' };
+        } }
+      ] },
+    { id: 'qinxiang', tag: '人情', title: '乡党求差',
+      body: '老家的乡亲自带土产来投，说在家乡活不下去，「只求在长官手下混口饭」。',
+      opts: [
+        { label: '留下，安排在排里当司书', note: '银元 -10 · 部属忠诚 +4', run: function () {
+          S.silver -= 10;
+          S.officers.forEach(function (o) { o.loy = clamp(o.loy + 4, 0, 100); });
+          return { text: '他字写得不错，帮文书誊抄花名册。营里都说这位长官「念旧」。' };
+        } },
+        { label: '给盘缠，打发回去', note: '银元 -8 · 声望 -1', run: function () {
+          S.silver -= 8; S.fame = clamp(S.fame - 1, 0, 100);
+          return { text: '你给了八元路费，让他回去种地。他走到营门口又回头看了一眼。' };
+        } },
+        { label: '不见，命卫兵挡了', note: '士气 -2 · 声望 -3', run: function () {
+          S.morale = clamp(S.morale - 2, 0, 100); S.fame = clamp(S.fame - 3, 0, 100);
+          return { text: '卫兵把人挡在门外。土产留在门房，一篮鸡蛋，两把干菜。' };
+        } }
+      ] },
+    { id: 'songli', tag: '人情', title: '团部拜节',
+      body: '团部副官来「拜节」，坐下喝了三碗茶，话里话外都在等你开口。',
+      opts: [
+        { label: '送二十元节礼', note: '银元 -20 · 信任 +4', run: function () {
+          S.silver -= 20; S.trust = clamp(S.trust + 4, 0, 100);
+          return { text: '红纸封好，副官推辞两句就收了。临走说：「团长常提起你。」' };
+        } },
+        { label: '送五元，意思一下', note: '银元 -5 · 信任 -1', run: function () {
+          S.silver -= 5; S.trust = clamp(S.trust - 1, 0, 100);
+          return { text: '副官掂了掂红包，笑容淡了半分。' };
+        } },
+        { label: '装听不懂', note: '信任 -5 · 声望 +1', run: function () {
+          S.trust = clamp(S.trust - 5, 0, 100); S.fame = clamp(S.fame + 1, 0, 100);
+          return { text: '你只谈军务，谈天气。副官坐了半个时辰，起身告辞，茶钱也没给。' };
+        } }
+      ] },
+    { id: 'yaoyan', tag: '官场', title: '空饷谣言',
+      body: '有人在团部递话，说你吃空饷、花名册上多报了二十个名额。',
+      opts: [
+        { label: '主动请查，账目摊开', note: '信任 +5 · 声望 +2', run: function () {
+          S.trust = clamp(S.trust + 5, 0, 100); S.fame = clamp(S.fame + 2, 0, 100);
+          if (Math.random() < 0.3) {
+            S.silver = Math.max(0, S.silver - 18);
+            return { text: '账查完了，名额是对的，可采买上有一笔十八元的糊涂账。你认了，自己补上。' };
+          }
+          return { text: '你把花名册、饷册、点卯簿一并摊在桌上。查账的人翻了半日，说：「报告不实，误会。」' };
+        } },
+        { label: '托人打点，压下此事', note: '银元 -25 · 信任 +2', run: function () {
+          S.silver -= 25; S.trust = clamp(S.trust + 2, 0, 100);
+          return { text: '二十五元递到团部一个熟人手里。三天后风平浪静，只是那位熟人见你时，笑得更熟了。' };
+        } },
+        { label: '不辩，随他去', note: '信任 -4 · 声望 -2', run: function () {
+          S.trust = clamp(S.trust - 4, 0, 100); S.fame = clamp(S.fame - 2, 0, 100);
+          return { text: '你什么也没说。谣言在团部传了半个月，渐渐变成「此人不好相与」。' };
+        } }
+      ] },
+    { id: 'nvjia', tag: '家宅', title: '绸庄说媒',
+      body: '城里绸缎庄的东家托人来提亲，愿以女儿相许，陪嫁一笔不小的妆奁。',
+      opts: [
+        { label: '应下，纳为侧室', note: '银元 +50 · 妻情分 -12 · 声望 +2', run: function () {
+          S.silver += 50; S.rel.wife.love = clamp(S.rel.wife.love - 12, 0, 100); S.fame = clamp(S.fame + 2, 0, 100);
+          S.flags.qie = true;
+          log('你纳了绸庄东家的女儿做侧室。', true);
+          return { text: '喜事办得不大，绸庄东家笑得合不拢嘴。沈静仪没来，只托人送来一双亲手做的布鞋。' };
+        } },
+        { label: '婉谢，家有糟糠', note: '妻情分 +6', run: function () {
+          S.rel.wife.love = clamp(S.rel.wife.love + 6, 0, 100);
+          return { text: '你说家里有妻，不便再娶。媒人回去如实说了，东家倒赞一句「有良心」。' };
+        } },
+        { label: '含糊其辞，不置可否', note: '妻情分 -2', run: function () {
+          S.rel.wife.love = clamp(S.rel.wife.love - 2, 0, 100);
+          return { text: '你只说「容后再议」。媒人常来，营门口的人都认得她了。' };
+        } }
       ] }
   ];
   var TODO_BY_ID = {};
@@ -1496,6 +1637,14 @@ body.intro-mode main{padding:6px 0 40px}
         if (d.id === 'shangtuan' && S.silver < 60) w = 5;
         if (d.id === 'baoguan' && S.fame > 30) w = 4;
         if (d.id === 'rishang' && S.y >= 1927) w = 4;
+        if (d.id === 'junfa') w = 3;
+        if (d.id === 'zhengzhi') w = S.y >= 1927 ? 4 : 2;
+        if (d.id === 'bagong') w = S.y >= 1927 ? 4 : 2;
+        if (d.id === 'shihuo') w = 2;
+        if (d.id === 'qinxiang') w = 3;
+        if (d.id === 'songli') w = 3;
+        if (d.id === 'yaoyan' && S.fame > 30) w = 4;
+        if (d.id === 'nvjia' && S.flags.qie) w = 0;
         for (var k = 0; k < w; k++) weighted.push(d);
       });
       var d = pick(weighted);
@@ -2182,6 +2331,7 @@ body.intro-mode main{padding:6px 0 40px}
     if (q.view) go(q.view);
     if (q.officer) openOfficer(q.officer);
     if (q.todos) openTodoList();
+    if (q.ev && TODO_BY_ID[q.ev]) { addTodo(q.ev); render(); openTodo(S.todos.length - 1); }
     if (q.end) { S.y = 1928; S.m = 6; S.over = makeEnding(); render(); }
     if (q.fresh || q.intro) { renderNav(); render(); }
     if (q.sheet === 'posts') openPosts();
