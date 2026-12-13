@@ -657,6 +657,38 @@ body.intro-mode main{padding:6px 0 40px}
 .nowtag{flex:none;font-family:var(--song);font-size:9px;letter-spacing:1px;padding:1px 5px;
   border:1px solid #a5342d;color:#a5342d}
 
+/* 派系 */
+.facrow{margin-top:10px;border-top:1px dashed #ddd2bd;padding-top:9px}
+.facrow .fh{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#8a8172}
+.facrow .fh b{font-family:var(--kai);font-size:12.5px;color:#8a2b22;font-weight:500}
+.facopen{margin-left:auto;border:1px solid #d5c6ac;background:none;font-size:10.5px;padding:2px 7px;
+  color:#6f6552;font-family:var(--song);cursor:pointer}
+.facopen:hover{border-color:#a5342d;color:#a5342d}
+.fgrid{display:flex;gap:8px;margin-top:7px}
+.fitem{flex:1;font-size:10px;color:#7a7366}
+.fitem span{display:block;margin-bottom:3px;letter-spacing:1px}
+.fitem i{display:block;height:4px;background:#e6dcc6;position:relative}
+.fitem i b{position:absolute;left:0;top:0;bottom:0;background:#9a8f7a}
+.fitem.on span{color:#8a2b22}
+.fitem.on i b{background:#a5342d}
+
+.faclist{display:flex;flex-direction:column;gap:8px;margin:8px 0 6px}
+.facitem{border:1px solid #e0d5c0;padding:9px 10px;background:#fbf7ec}
+.facitem.on{border-color:#c9a9a0;background:#fdf5e9}
+.facitem .ft{display:flex;align-items:center;gap:8px;font-family:var(--kai);font-size:14px}
+.facitem .fv{margin-left:auto;font-size:13px}
+.fbar{height:5px;background:#e6dcc6;margin:7px 0 6px;position:relative}
+.fbar i{position:absolute;left:0;top:0;bottom:0;background:#8f8674}
+.facitem.on .fbar i{background:#a5342d}
+.fd{font-size:11px;color:#8a8172;line-height:1.55}
+.fbtns{display:flex;gap:6px;margin-top:9px}
+.sbtn{flex:1;padding:6px;border:1px solid #d5c6ac;background:#fffdf7;font-family:var(--song);
+  font-size:11.5px;color:#3c3a33;cursor:pointer;letter-spacing:.5px}
+.sbtn.red{border-color:#c9a9a0;color:#8a2b22}
+.sbtn:hover{border-color:rgba(165,52,45,.5)}
+.sbtn:disabled{opacity:.4}
+.fine{font-size:10.5px;color:#8a8172;line-height:1.7;margin:6px 0 0}
+
 </style>
 </head>
 <body>
@@ -817,6 +849,7 @@ body.intro-mode main{padding:6px 0 40px}
       y: 1926, m: 1, turn: 1, ap: 3,
       silver: 260, grain: 180, troops: 40, morale: 64, train: 32,
       trust: 42, fame: 8, merit: 0,
+      fac: { zy: 52, gui: 20, yue: 14, xi: 14 }, side: 'zy',
       rank: 0,
       officers: freshOfficers(),
       rel: { mother: { hp: 58 }, wife: { love: 72 }, brother: { study: 10 } },
@@ -964,6 +997,17 @@ body.intro-mode main{padding:6px 0 40px}
       '<div class="track"><div class="fill" style="width:' + p + '%"></div></div></div>';
   }
 
+  function facRow() {
+    var h = '<div class="facrow"><div class="fh"><span>各派势力</span><b>' + facName(S.side) + '</b>' +
+      '<button class="facopen" data-cmd="facsheet">走动 ›</button></div><div class="fgrid">';
+    FACTIONS.forEach(function (f) {
+      var v = S.fac[f.id] || 0;
+      h += '<div class="fitem' + (f.id === S.side ? ' on' : '') + '"><span>' + f.n.slice(0, 2) + '</span>' +
+        '<i><b style="width:' + clamp(v, 0, 100) + '%"></b></i></div>';
+    });
+    return h + '</div></div>';
+  }
+
   function officerRow(o) {
     return '<button class="row" data-cmd="officer" data-arg="' + o.id + '">' +
       '<span class="av">' + o.name.charAt(0) + '</span>' +
@@ -999,7 +1043,7 @@ body.intro-mode main{padding:6px 0 40px}
       '<span class="dtag">' + diffLabel() + '</span></div>' +
       '<div class="rank">' + r.t + '</div>' +
       '<div class="unit">国民革命军第七十四军第五十八师第一七二团 · ' + r.unit + '</div>' +
-      '<span class="faction">南京国民政府 · 中央系</span></div>' +
+      '<span class="faction">南京国民政府 · ' + facName(S.side) + '</span></div>' +
       '<div class="grade"><span class="g1">本官</span><b>' + myGrade() + '</b><span class="g2">廿五年式</span></div>' +
       '</div>' +
       '<div class="res">' +
@@ -1013,7 +1057,7 @@ body.intro-mode main{padding:6px 0 40px}
       bar('训练', S.train, 100, 'train') +
       bar('上峰信任', S.trust, 100, 'trust') +
       bar('声望', S.fame, 100, 'fame') +
-      '</div>' +
+      '</div>' + facRow() +
       '</div></div>';
 
     // 行动
@@ -1022,9 +1066,10 @@ body.intro-mode main{padding:6px 0 40px}
     ACTIONS.forEach(function (a) {
       var need = (typeof a.silver === 'function') ? a.silver() : a.silver;
       var locked = a.minRank && S.rank < a.minRank;
-      var dis = locked || S.ap < 1 || (need && S.silver < need);
+      var empty = a.emptyWhen && a.emptyWhen();
+      var dis = locked || empty || S.ap < 1 || (need && S.silver < need);
       h += '<button class="act' + (dis ? ' disabled' : '') + '" data-cmd="act" data-arg="' + a.id + '"' + (dis ? ' disabled' : '') + '>' +
-        '<span class="cost">行动 1</span><i class="ic">' + a.ic + '</i><b>' + a.name + '</b><em>' + (typeof a.note === 'function' ? a.note() : a.note) + (locked ? ' · 需任' + RANKS[a.minRank].s : '') + '</em></button>';
+        '<span class="cost">行动 1</span><i class="ic">' + a.ic + '</i><b>' + a.name + '</b><em>' + (typeof a.note === 'function' ? a.note() : a.note) + (locked ? ' · 需任' + RANKS[a.minRank].s : (empty ? ' · 已满编' : '')) + '</em></button>';
     });
     h += '</div></div>';
 
@@ -1289,6 +1334,7 @@ body.intro-mode main{padding:6px 0 40px}
     h += '<button class="row" data-cmd="reset"><b>重开一局</b><span>弃此局，另起炉灶</span><span class="arrow">›</span></button>';
     h += '<button class="row" data-cmd="todos"><b>待办清单</b><span>本年 ' + S.todos.length + ' 条</span><span class="arrow">›</span></button>';
     h += '<a class="row" href="/toys/"><b>返回小玩具</b><span>回玩具栏，别处逛逛</span><span class="arrow">›</span></a>';
+    h += '<button class="row" data-cmd="facsheet"><b>各派势力</b><span>你是 ' + facName(S.side) + '</span><span class="arrow">›</span></button>';
     h += '<button class="row" data-cmd="disclaimer"><b>免责声明</b><span>虚构 · 不作史实依据</span><span class="arrow">›</span></button>';
     h += '</div></div>';
     h += '<div class="sec"><div class="sechead"><h2>时代章节</h2><span class="sub">共 ' + CHAPTERS.length + ' 章 · 二十四回合</span></div><div class="card list">';
@@ -1303,6 +1349,7 @@ body.intro-mode main{padding:6px 0 40px}
       '<p><b>待办</b> 每年生出数条，皆有代价与收益。年底未处置者，记过一次：声望与士气俱损。</p>' +
       '<p><b>发饷</b> 欠饷可自掏银子一次补齐，也可直接犒赏部属：士气与部属忠诚立涨，比拖着欠饷划算。</p>' +
       '<p><b>晋升</b> 战功、上峰信任、声望三者达标，月底自会转来委任状。</p>' +
+      '<p><b>派系</b> 中央、桂、粤、西北四系各有强弱。本派强的，补给早到、晋升顺畅；走动与改换门庭都要花一个行动力，旧派会记恨。</p>' +
       '<p><b>心腹</b> 军需、军械、文书、警卫四职皆要害。忠诚低者掌钱掌枪，迟早出事；忠诚高者安插上去，月月有进项。</p>' +
       '<p><b>战事</b> 从武昌到江防，十八场仗按年出现。强攻、侧击、固守、避战各有利弊，战功够了才谈得上编制与官阶。</p>' +
       '<p><b>年代</b> 一九三一到一九四五，年代事件逐年压上门：九一八、长城、淞沪、台儿庄、长沙、远征、豫湘桂、受降。选哪条，都记在你的账上。</p>' +
@@ -1392,6 +1439,7 @@ body.intro-mode main{padding:6px 0 40px}
     { id: 'recruit', ic: '募', name: '招募兵员',
       note: function () { return '兵员 +' + recAdd() + ' · 银元 -' + recCost(); },
       silver: function () { return recCost(); },
+      emptyWhen: function () { return recAdd() <= 0; },
       run: function () {
       var add = recAdd();
       S.troops += add;
@@ -1499,6 +1547,16 @@ body.intro-mode main{padding:6px 0 40px}
   }
 
   /* ================= 待办 ================= */
+  var FACTIONS = [
+    { id: 'zy', n: '中央系', d: '黄埔与CC，钱粮最足，眼里也最容不得沙子' },
+    { id: 'gui', n: '桂系', d: '能打能算，中央的钱要过他们的手' },
+    { id: 'yue', n: '粤系', d: '有钱有税，兵不强，话说得漂亮' },
+    { id: 'xi', n: '西北军', d: '苦出身，枪旧人硬，认长官不认南京' }
+  ];
+  function facOf(id) { for (var i = 0; i < FACTIONS.length; i++) if (FACTIONS[i].id === id) return FACTIONS[i]; return FACTIONS[0]; }
+  function facName(id) { return facOf(id).n; }
+  function trustEff() { return clamp(S.trust + Math.round((S.fac[S.side] - 40) * 0.6), 0, 160); }
+
   var TODO_DEFS = [
     { id: 'qianxiang', tag: '军需', title: '欠饷风波',
       body: '第三连欠饷已两月。昨夜有兵在伙房里围着军需账房吵，说「不发饷就散伙」。',
@@ -1540,6 +1598,32 @@ body.intro-mode main{padding:6px 0 40px}
           S.officers.forEach(function (o) { o.loy = clamp(o.loy - 4, 0, 100); });
           log('你把军械短少报了上去，团部派员查办。');
           return { text: '团部派了军法官来查，事情闹大。上峰说你「敢于任事」，底下人却觉得你不护自己人。' };
+        } }
+      ] },
+    { id: 'zhandui', tag: '派系', title: '南京来人', once: true,
+      cond: function (S) { return S.y >= 1929 && S.y <= 1941; },
+      body: '南京派来的视察员在营里住了三天，走时留话：只要在名册上把「中央」两个字签了，明年开春的粮弹先拨你。同一晚，桂系的旧长官也托人带话，说别把地方上的弟兄卖了。',
+      opts: [
+        { label: '签中央的名', note: '中央系 +12 · 桂系 -6 · 信任 +4', run: function () {
+          S.fac.zy = clamp(S.fac.zy + 12, 0, 100);
+          S.fac.gui = clamp(S.fac.gui - 6, 0, 100);
+          S.trust = clamp(S.trust + 4, 0, 100);
+          if (S.side === 'zy') S.fac.zy = clamp(S.fac.zy + 4, 0, 100);
+          log('你在名册上签了字，开春的粮弹果然先到。');
+          return { text: '视察员走时拍了拍你的肩，说「这才是自己人」。粮弹比往年早到二十天，地方上的旧交却有一阵子不来找你喝酒了。' };
+        } },
+        { label: '替地方说话', note: '桂系 +10 · 粤系 +6 · 中央 -8', run: function () {
+          S.fac.gui = clamp(S.fac.gui + 10, 0, 100);
+          S.fac.yue = clamp(S.fac.yue + 6, 0, 100);
+          S.fac.zy = clamp(S.fac.zy - 8, 0, 100);
+          log('你替地方上说了话，南京的视察员走时脸色不好。');
+          return { text: '你话说得不软：兵是地方上凑的，饷是地方上垫的。视察员记了你的名字，也记住了你的脸。' };
+        } },
+        { label: '两头敷衍', note: '声望 +2 · 各派 -3', run: function () {
+          S.fame = clamp(S.fame + 2, 0, 100);
+          S.fac.zy = clamp(S.fac.zy - 3, 0, 100);
+          S.fac.gui = clamp(S.fac.gui - 3, 0, 100);
+          return { text: '你两边都敬了酒，两边都没落话。这年月，不表态也是一种表态——只是没人替你说话。' };
         } }
       ] },
     { id: 'shangtuan', tag: '外事', title: '商团借款',
@@ -2421,7 +2505,7 @@ body.intro-mode main{padding:6px 0 40px}
       var weighted = [];
       pool.forEach(function (d) {
         var w = 2;
-        var LATE = { caijun: 1, suohui: 1, paixi: 1, zhengbian: 1, huabian: 1, junfa2: 1, tongzhi: 1 };
+        var LATE = { caijun: 1, suohui: 1, paixi: 1, zhengbian: 1, huabian: 1, junfa2: 1, tongzhi: 1, zhandui: 1 };
         var EARLY = { shangtuan: 1, tufei: 1, tongxue: 1, junyi: 1, linbu: 1, nvjia: 1 };
         if (LATE[d.id]) w = 5;
         if (EARLY[d.id] && S.y >= 1927) w = 1;
@@ -2719,6 +2803,7 @@ body.intro-mode main{padding:6px 0 40px}
     var jingwei = postHolder('jingwei');
     var wenshu = postHolder('wenshu');
     var income0 = r.pay * 6 + Math.round(S.troops * 0.6) + (junxu ? Math.round(junxu.skill / 2) : 0) + Math.round(S.fame * 0.6) + (S.flags.backpay || 0);
+    income0 = Math.round(income0 * (1 + ((S.fac[S.side] || 40) - 50) / 200));
     var income = Math.max(60, Math.round(income0 * (S.incomeMul || 1)));
     S.flags.backpay = 0;
     var grainUse = Math.round(S.troops * 2.4);
@@ -2802,7 +2887,7 @@ body.intro-mode main{padding:6px 0 40px}
 
     // 晋升
     var next = RANKS[S.rank + 1];
-    if (next && S.merit >= next.need[0] && S.trust >= next.need[1] && S.fame >= next.need[2]) {
+    if (next && S.merit >= next.need[0] && trustEff() >= next.need[1] && S.fame >= next.need[2]) {
       S.rank += 1;
       var newCap = RANKS[S.rank].cap;
       var refill = Math.round((newCap - S.troops) * 0.45);
@@ -3062,6 +3147,9 @@ body.intro-mode main{padding:6px 0 40px}
       case 'doReset': closeSheet(); S = fresh(); S.nameDraft = ''; renderNav(); render(); toast('另起一局'); break;
       case 'endingLog': openLogSheet(); break;
       case 'disclaimer': openDisclaimer(); break;
+      case 'facsheet': openFaction(); break;
+      case 'baima': baimaTo(a); break;
+      case 'switchside': switchSide(a); break;
       case 'close': closeSheet(); break;
       default: break;
     }
@@ -3079,6 +3167,55 @@ body.intro-mode main{padding:6px 0 40px}
     var lab = e.target.parentNode && e.target.parentNode.querySelector('b');
     if (lab) lab.textContent = S.cust[k].toFixed(1) + '×';
   });
+
+  function openFaction() {
+    var h = '<h3>各派势力<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="lead">你是 <b>' + facName(S.side) + '</b> 的人。派系强弱影响补给、晋升，也影响谁在背后给你递话。</div>';
+    h += '<div class="faclist">';
+    FACTIONS.forEach(function (f) {
+      var v = S.fac[f.id] || 0;
+      var mine = f.id === S.side;
+      h += '<div class="facitem' + (mine ? ' on' : '') + '">' +
+        '<div class="ft"><b>' + f.n + '</b>' + (mine ? '<span class="tag">本派</span>' : '') +
+        '<span class="fv">' + Math.round(v) + '</span></div>' +
+        '<div class="fbar"><i style="width:' + clamp(v, 0, 100) + '%"></i></div>' +
+        '<div class="fd">' + f.d + '</div>' +
+        '<div class="fbtns">' +
+        '<button class="sbtn" data-cmd="baima" data-arg="' + f.id + '"' + (S.ap < 1 || S.silver < 12 ? ' disabled' : '') + '>走动 · 1 行动 · 12 元</button>' +
+        (mine ? '' : '<button class="sbtn red" data-cmd="switchside" data-arg="' + f.id + '"' + (S.ap < 1 || S.silver < 26 ? ' disabled' : '') + '>改换门庭 · 1 行动 · 26 元</button>') +
+        '</div></div>';
+    });
+    h += '</div>' +
+      '<p class="fine">走动：本派 +6，他派 +3，声望 +1。改换门庭：转投该派，声望 -5，该派 +10，旧派记恨（-8）。</p>';
+    sheet(h);
+  }
+
+  function baimaTo(id) {
+    if (S.ap < 1) { toast('行动力已尽'); return; }
+    if (S.silver < 12) { toast('银元不足'); return; }
+    S.ap -= 1; S.silver -= 12;
+    S.fac[S.side] = clamp(S.fac[S.side] + 6, 0, 100);
+    S.fac[id] = clamp((S.fac[id] || 0) + 3, 0, 100);
+    S.fame = clamp(S.fame + 1, 0, 100);
+    log('你托人给' + facName(id) + '递了话，礼数到了。');
+    saveLocal(); render();
+    openFaction();
+  }
+
+  function switchSide(id) {
+    if (id === S.side) return;
+    if (S.ap < 1) { toast('行动力已尽'); return; }
+    if (S.silver < 26) { toast('银元不足'); return; }
+    var old = S.side;
+    S.ap -= 1; S.silver -= 26;
+    S.fac[old] = clamp(S.fac[old] - 8, 0, 100);
+    S.fac[id] = clamp((S.fac[id] || 0) + 10, 0, 100);
+    S.side = id;
+    S.fame = clamp(S.fame - 5, 0, 100);
+    log('你把袍泽换成了另一批人：从' + facName(old) + '转到' + facName(id) + '。');
+    saveLocal(); render();
+    openFaction();
+  }
 
   function openDisclaimer() {
     sheet('<h3>免责声明<button class="x" data-cmd="close">✕</button></h3>' +
