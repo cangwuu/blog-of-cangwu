@@ -627,6 +627,7 @@ body.intro-mode main{padding:6px 0 40px}
     border:1px solid rgba(38,42,50,.14);backdrop-filter:blur(2px)}
   .toyback:hover{color:#a5342d;border-color:rgba(165,52,45,.42)}
   @media (max-width:560px){.toyback{display:none}}
+  @media (min-width:1000px){.toyback{display:none}}
 </style>
 <div class="phone">
   <header id="hdr"></header>
@@ -1090,6 +1091,7 @@ body.intro-mode main{padding:6px 0 40px}
     h += '<button class="row" data-cmd="load"><b>读档</b><span>' + (hasSave() ? '恢复上次进度' : '暂无存档') + '</span><span class="arrow">›</span></button>';
     h += '<button class="row" data-cmd="reset"><b>重开一局</b><span>弃此局，另起炉灶</span><span class="arrow">›</span></button>';
     h += '<button class="row" data-cmd="todos"><b>待办清单</b><span>本月 ' + S.todos.length + ' 条</span><span class="arrow">›</span></button>';
+    h += '<a class="row" href="/toys/"><b>返回小玩具</b><span>回玩具栏，别处逛逛</span><span class="arrow">›</span></a>';
     h += '<button class="row" data-cmd="disclaimer"><b>免责声明</b><span>虚构 · 不作史实依据</span><span class="arrow">›</span></button>';
     h += '</div></div>';
     h += '<div class="sec"><div class="sechead"><h2>玩法</h2></div><div class="card prose">' +
