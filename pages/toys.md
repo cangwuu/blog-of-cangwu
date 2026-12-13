@@ -1,10 +1,16 @@
 ---
 title: 小玩具
 subtitle: 一些没什么用、但自己觉得好玩的东西。
-description: cangwu 的小玩具合集：声场反应堆、心动粒子，以及几个别处的好东西。
+description: cangwu 的小玩具合集：民国养成游戏、声场反应堆、心动粒子，以及几个别处的好东西。
 ---
 
 <div class="toy-grid">
+  <a class="toy-card" href="/toys/minguo/">
+    <span class="toy-emoji">&#9876;</span>
+    <h3>民国烽途</h3>
+    <p>一九二六年，你是个见习副官。每月三点行动力，管一个排的饷、枪和人：安插心腹、应付待办、在北上与保命之间做选择。</p>
+    <span class="toy-go">进入 &#8594;</span>
+  </a>
   <a class="toy-card" href="/toys/voxel/">
     <span class="toy-emoji">&#9635;</span>
     <h3>液态体素</h3>

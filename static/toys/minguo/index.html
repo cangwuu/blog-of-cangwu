@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#f6f1e4">
+<title>民国烽途 · 一九二六</title>
+<style>
+/* 民国烽途 · 界面样式 */
+:root{
+  --ink:#1d2327;
+  --ink2:#4b5459;
+  --muted:#8a8172;
+  --paper:#f6f1e4;
+  --paper2:#efe8d6;
+  --paper3:#fffaf0;
+  --line:#d9cfba;
+  --line2:#e6dcc7;
+  --red:#a5342d;
+  --red2:#c0503f;
+  --khaki:#8a7448;
+  --gold:#b08d4f;
+  --deep:#2e3a34;
+  --navy:#33424e;
+  --ok:#4f6b45;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",STSong,SimSun,serif;
+  --kai:"Kaiti SC",STKaiti,KaiTi,"Noto Serif SC",serif;
+  --num:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:#12141a radial-gradient(120% 80% at 50% 0%,#20242b 0%,#0d0f13 70%);
+  font-family:var(--serif);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;font-size:inherit}
+.phone{
+  max-width:472px;margin:0 auto;min-height:100vh;position:relative;
+  background:
+    radial-gradient(140% 60% at 50% -10%,#fffdf6 0%,var(--paper) 45%,#f1e9d7 100%);
+  box-shadow:0 0 0 1px #2a2f35,0 24px 80px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.phone:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.32 0 0 0 0.05 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- 顶栏 ---------- */
+header{
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(180deg,#26332d,#1d2723 78%,#19221e);
+  border-bottom:2px solid #a5342d;
+  padding:10px 14px 9px;
+  box-shadow:0 6px 18px rgba(20,26,22,.28);
+}
+.brandrow{display:flex;align-items:center;gap:9px}
+.seal-logo{
+  width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
+  background:transparent;color:#efd9b4;border:1px solid rgba(239,217,180,.55);
+  font-family:var(--kai);font-size:19px;letter-spacing:0;
+  box-shadow:inset 0 0 0 3px rgba(29,39,35,.9),inset 0 0 0 4px rgba(239,217,180,.28);
+}
+.brand{font-family:var(--kai);font-size:20px;letter-spacing:3px;line-height:1.1;color:#f6efdf}
+.brand small{display:block;font-family:var(--serif);font-size:9.5px;letter-spacing:2.4px;color:#9ba894;margin-top:1px}
+.metarow{display:flex;gap:8px;margin-top:9px;align-items:stretch}
+.chip{
+  border:1px solid rgba(239,217,180,.3);background:rgba(255,250,238,.05);
+  padding:5px 9px;display:flex;align-items:center;gap:7px;
+  font-size:12.5px;line-height:1.15;color:#cfd8c8;
+}
+.chip b{font-family:var(--num);font-size:15px;color:#f6efdf;letter-spacing:.5px;font-weight:600}
+.chip .sm{display:block;font-size:10px;color:#93a08c;letter-spacing:1px}
+.chip.ap{border-color:rgba(239,217,180,.45);background:rgba(255,250,238,.07)}
+.chip.ap b{color:#efd9b4}
+.chip.pending{
+  margin-left:auto;border-color:#c04a3f;background:linear-gradient(180deg,#b04036,#8d2c25);color:#fbeee0;
+  font-size:12px;letter-spacing:1px;padding:6px 10px;gap:6px;cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset;
+}
+.chip.pending .cnt{font-family:var(--num);color:#ffe1bd;font-size:15px}
+
+/* ---------- 主区 ---------- */
+main{flex:1;padding:12px 14px 96px;position:relative;z-index:1}
+.view{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.sec{margin-bottom:14px}
+.sechead{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}
+.sechead h2{
+  font-family:var(--kai);font-size:15px;letter-spacing:2px;margin:0;font-weight:500;
+  color:var(--ink);position:relative;padding-left:10px;
+}
+.sechead h2:before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;background:var(--red)}
+.sechead .sub{font-size:11px;color:var(--muted);letter-spacing:1px}
+.sechead .right{margin-left:auto;font-size:11.5px;color:var(--muted)}
+
+.card{
+  background:var(--paper3);border:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 1px 2px rgba(60,50,30,.05);
+  padding:11px 12px;
+}
+.card + .card{margin-top:8px}
+.hr{height:1px;background:var(--line2);margin:10px -12px}
+
+/* 本官条 */
+.self{display:flex;gap:10px;align-items:center}
+.self .cn{flex:1;min-width:0}
+.self .rank{font-family:var(--kai);font-size:16.5px;letter-spacing:1px}
+.self .unit{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+.self .faction{display:inline-block;margin-top:4px;font-size:10.5px;letter-spacing:1px;color:var(--red);border:1px solid rgba(165,52,45,.45);padding:0 5px}
+.self .grade{
+  width:52px;height:56px;flex:0 0 52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:1.5px solid rgba(165,52,45,.75);background:rgba(165,52,45,.035);
+  font-family:var(--kai);line-height:1.1;text-align:center;color:var(--red);
+}
+.self .grade .g1{font-size:8.5px;letter-spacing:2px;color:#a5342d;opacity:.85}
+.self .grade b{font-family:var(--kai);font-size:14px;font-weight:500;letter-spacing:1px;color:#8d2c25}
+.self .grade .g2{font-size:8px;letter-spacing:1px;color:#a5342d;opacity:.7}
+
+/* 数值 */
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.res .i{background:var(--paper2);border:1px solid var(--line2);padding:5px 6px;text-align:center}
+.res .i span{display:block;font-size:10px;color:var(--muted);letter-spacing:1px}
+.res .i b{font-family:var(--num);font-size:16px;letter-spacing:.5px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:11px}
+.bar{--c:#8a6a3a}
+.bar .t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-bottom:3px}
+.bar .t b{font-family:var(--num);font-size:12.5px;color:var(--ink)}
+.bar .track{height:8px;background:#e8dfcb;border:1px solid #d8cbb1;position:relative;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 72%,#000));width:0;transition:width .4s}
+.bar .track:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#f8f3e6 calc(10% - 2px) 10%);
+}
+.bar.moral{--c:#a5342d}
+.bar.train{--c:#4f6b45}
+.bar.trust{--c:#8a6a3a}
+.bar.fame{--c:#6b5a8a}
+
+/* 行动 */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.act{
+  border:1px solid var(--line);background:linear-gradient(180deg,#fffdf7,#f4ecdb);
+  padding:8px 9px;text-align:left;position:relative;transition:.15s;
+}
+.act:active{transform:translateY(1px)}
+.act .ic{position:absolute;left:9px;top:8px;width:22px;height:22px;border:1px solid #a5342d;color:#a5342d;
+  display:grid;place-items:center;font-family:var(--kai);font-size:12.5px;line-height:1;background:rgba(165,52,45,.04)}
+.act b{display:block;font-size:13.5px;letter-spacing:1px;font-family:var(--kai);font-weight:500;padding-left:28px}
+.act em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.4;padding-left:28px}
+.act .cost{right:8px;top:9px}
+.act .cost{position:absolute;font-family:var(--num);font-size:10px;color:#a59a83}
+.act.disabled{opacity:.42;filter:grayscale(.6)}
+.act:hover{border-color:#bfae8c}
+
+/* 待办 */
+.todo{border:1px solid var(--line);background:var(--paper3);padding:10px 11px 9px;position:relative;margin-bottom:7px}
+.todo:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+.todo .th{display:flex;gap:8px;align-items:baseline}
+.todo .th b{font-family:var(--kai);font-size:14.5px;letter-spacing:1px;font-weight:500}
+.todo .th .tag{font-size:10px;color:var(--red);border:1px solid rgba(165,52,45,.4);padding:0 4px;letter-spacing:1px}
+.todo p{margin:3px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.55}
+.todo .due{margin-left:auto;font-size:10px;color:#a59a83;letter-spacing:1px;border-bottom:1px dashed #cbbfa4;white-space:nowrap}
+.todo .go{margin-top:8px;display:flex;gap:7px}
+.btn{
+  border:1px solid #8d3a32;background:linear-gradient(180deg,#b04036,#8d2c25);
+  color:#fbeee0;padding:5px 14px;font-size:12.5px;letter-spacing:2px;font-family:var(--kai);
+  box-shadow:0 1px 0 rgba(255,255,255,.15) inset;
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:linear-gradient(180deg,#fffdf7,#f2e9d7);color:var(--ink);border-color:#bfae8c;box-shadow:none}
+.btn.dark{background:linear-gradient(180deg,#3a4640,#26302b);border-color:#1d2622;color:#efe6d1}
+.btn.sm{padding:3px 9px;font-size:11.5px;letter-spacing:1px}
+.btn:disabled{opacity:.4}
+
+/* 日志 */
+.log{font-size:12px;line-height:1.65;color:var(--ink2)}
+.log .row{display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line2)}
+.log .row:last-child{border-bottom:0}
+.log .d{color:var(--muted);font-family:var(--num);white-space:nowrap;font-size:11px}
+.log .row.hot .t{color:var(--red)}
+
+/* ---------- 人物卡 ---------- */
+.person{display:flex;gap:11px}
+.portrait{
+  width:104px;flex:0 0 104px;border:1px solid #c8b99c;background:#e8e0cc;padding:4px;position:relative;
+}
+.portrait svg{display:block;width:100%;height:auto}
+.portrait .cap{font-size:10px;text-align:center;color:#5d5445;letter-spacing:.5px;padding-top:3px;line-height:1.35}
+.pinfo{flex:1;min-width:0}
+.pname{display:flex;align-items:flex-start;gap:8px}
+.pname b{font-family:var(--kai);font-size:22px;letter-spacing:3px;line-height:1.1;font-weight:500}
+.pname .tag{font-size:10px;letter-spacing:1px;padding:1px 5px;border:1px solid}
+.pname .tag.core{color:var(--red);border-color:rgba(165,52,45,.5)}
+.pname .tag.hs{color:var(--navy);border-color:rgba(51,66,78,.45)}
+.pname .tag.local{color:#6b6136;border-color:rgba(107,97,54,.5)}
+.pname .tag.civ{color:#4f6b45;border-color:rgba(79,107,69,.45)}
+.pname .st{margin-left:auto;font-size:10px;color:#2e6b4f;border:1px solid rgba(46,107,79,.45);padding:1px 4px;letter-spacing:1px}
+.pinfo .line{font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.55}
+.pinfo .line b{color:var(--ink);font-weight:500}
+.note{margin-top:9px;background:var(--paper2);border:1px solid var(--line2);padding:6px 9px;font-size:12px;color:#4a4235;line-height:1.55}
+.note:before{content:"评语";font-size:10px;color:var(--muted);letter-spacing:2px;margin-right:6px;border-right:1px solid var(--line);padding-right:6px}
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.stats2 .s .t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2)}
+.stats2 .s .t b{font-family:var(--num);font-size:13px}
+.stats2 .s .t b small{font-family:var(--serif);font-size:10px;color:var(--muted);font-weight:400}
+
+/* 履历 */
+table.hist{width:100%;border-collapse:collapse;font-size:12px}
+table.hist th{border-bottom:1px solid var(--line);color:var(--muted);font-weight:400;font-size:11px;letter-spacing:1px;padding:3px 2px;text-align:left}
+table.hist td{border-bottom:1px dashed var(--line2);padding:5px 2px;vertical-align:top;line-height:1.55}
+table.hist td.d{white-space:nowrap;color:var(--muted);font-family:var(--num);font-size:11px;width:74px}
+
+/* 名册行 */
+.roster .row{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px dashed var(--line2);width:100%;text-align:left}
+.roster .row:last-child{border-bottom:0}
+.roster .av{width:30px;height:30px;flex:0 0 30px;border:1px solid #c8b99c;background:#e8e0cc;display:grid;place-items:center;font-family:var(--kai);font-size:13px;color:#5d5445}
+.roster .nm{flex:1;min-width:0}
+.roster .nm b{font-size:13.5px;font-family:var(--kai);letter-spacing:1px;font-weight:500}
+.roster .nm .sub{display:block;font-size:10.5px;color:var(--muted);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster .nm .loy{display:block;height:3px;background:#e6dcc6;margin-top:4px;position:relative;overflow:hidden}
+.roster .nm .loy i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b0463b,#8d2c25)}
+.roster .mini{text-align:right;font-size:10px;color:var(--muted);font-family:var(--num);white-space:nowrap}
+.roster .mini b{display:block;font-size:15px;color:var(--ink);line-height:1.1}
+.roster .mini em{display:block;font-style:normal;font-size:9.5px;color:#a59a83;margin-top:1px;letter-spacing:.5px}
+.roster .post{font-size:10px;color:#fff;background:#6f6552;padding:0 4px;letter-spacing:1px}
+
+/* ---------- 战事 ---------- */
+.subtabs{display:flex;gap:6px;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:7px}
+.subtabs button{font-size:12.5px;letter-spacing:2px;color:var(--muted);padding:2px 10px;border:1px solid transparent;font-family:var(--kai)}
+.subtabs button.on{color:var(--red);border-color:rgba(165,52,45,.35);background:rgba(165,52,45,.05)}
+
+.map{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.node{border:1px solid var(--line);background:var(--paper3);padding:7px 8px;position:relative}
+.node b{font-family:var(--kai);font-size:14px;letter-spacing:1px;font-weight:500;display:block}
+.node em{font-style:normal;font-size:10.5px;color:var(--muted);display:block;line-height:1.4;margin-top:1px}
+.node .own{position:absolute;right:6px;top:6px;font-size:9.5px;padding:0 4px;color:#fff}
+.own.guo{background:#3f5a49}
+.own.zhi{background:#6d5a35}
+.own.feng{background:#7a3a34}
+.own.wan{background:#3f5566}
+.own.other{background:#6b6357}
+.battlebox{border:1px solid #b9a98a;background:linear-gradient(180deg,#fffdf6,#f2e8d4);padding:11px}
+.battlebox h3{margin:0 0 4px;font-family:var(--kai);font-size:16px;letter-spacing:2px;font-weight:500}
+.battlebox .vs{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
+.battlebox .vs b{font-family:var(--num);font-size:14px}
+.duel{display:flex;height:9px;margin-top:10px;border:1px solid #cbbda0;overflow:hidden}
+.duel .me{background:linear-gradient(180deg,#4f6b45,#3b5234)}
+.duel .en{background:linear-gradient(180deg,#9a4b42,#7a322b)}
+.dueltip{display:flex;justify-content:space-between;font-size:9.5px;color:#a59a83;letter-spacing:2px;margin-top:2px}
+.opts{display:grid;gap:7px;margin-top:9px}
+.opt .oh{display:flex;align-items:center;gap:7px}
+.opt .rk{font-style:normal;font-size:9.5px;padding:0 4px;letter-spacing:1px;border:1px solid;line-height:1.5}
+.opt .rk.hi{color:#a5342d;border-color:rgba(165,52,45,.45);background:rgba(165,52,45,.05)}
+.opt .rk.mid{color:#8a6a3a;border-color:rgba(138,106,58,.45);background:rgba(138,106,58,.06)}
+.opt .rk.lo{color:#3f5a49;border-color:rgba(63,90,73,.4);background:rgba(63,90,73,.06)}
+.opt{border:1px solid var(--line);background:#fffdf7;padding:7px 9px;text-align:left;display:block;width:100%}
+.opt b{font-family:var(--kai);font-size:13.5px;letter-spacing:1px;font-weight:500}
+.opt em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.opt:hover{border-color:#bfae8c}
+
+/* ---------- 家宅 ---------- */
+.homegrid{display:grid;gap:8px}
+.kin{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--paper3);padding:9px 10px}
+.kin .av{width:40px;height:40px;flex:0 0 40px;border:1px solid #c8b99c;background:#e8e0cc;display:grid;place-items:center;font-family:var(--kai);font-size:17px;color:#5d5445}
+.kin .k{flex:1;min-width:0}
+.kin .k b{font-family:var(--kai);font-size:15px;letter-spacing:1px;font-weight:500}
+.kin .k span{display:block;font-size:11px;color:var(--muted);line-height:1.5}
+.kin .k .st{color:#7a5c3a}
+.kin .act2{border:1px solid #bfae8c;background:#fffdf7;font-size:11.5px;padding:4px 9px;letter-spacing:1px;white-space:nowrap;text-align:center}
+.kin .act2 small{display:block;font-size:9px;color:#a59a83;letter-spacing:0;margin-top:1px}
+.meter{display:block;margin-top:6px}
+.meter .mt{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.meter .mt b{font-weight:400;letter-spacing:1px}
+.meter .mt i{font-style:normal;font-family:var(--num);color:#7d7462}
+.meter .mk{display:block;height:4px;background:#e8dfcb;border:1px solid #dcd0b6;margin-top:3px;position:relative;overflow:hidden}
+.meter .mk i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#8a6a3a,#6e5430)}
+
+/* ---------- 更多 ---------- */
+.list .row{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px dashed var(--line2);width:100%;text-align:left}
+.list .row b{font-family:var(--kai);font-size:14px;letter-spacing:1px;font-weight:500}
+.list .row span{font-size:11px;color:var(--muted)}
+.list .row .arrow{margin-left:auto;color:var(--muted)}
+.prose{font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.prose b{color:var(--ink)}
+.prose p{margin:0 0 7px}
+
+/* ---------- 底栏 ---------- */
+nav{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:472px;z-index:30;
+  background:linear-gradient(180deg,#1d2723,#161e1a);
+  border-top:1px solid #3a4a40;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 3px;color:#93a08c;position:relative}
+nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav button b{font-size:11px;letter-spacing:1px;font-weight:400;font-family:var(--kai)}
+nav button i{font-size:9px;letter-spacing:2px;color:#6d7a6a;font-style:normal}
+nav button.on{color:#efd9b4}
+nav button.on i{color:#b7a485}
+nav button.on:before{content:"";position:absolute;top:0;width:18px;height:2px;background:#c04a3f}
+nav button.on b{font-weight:600}
+
+/* ---------- 弹层 ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(18,20,24,.55);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.overlay.center{align-items:center;padding:18px}
+.sheet{
+  width:100%;max-width:472px;max-height:88vh;overflow:auto;
+  background:var(--paper);border-top:2px solid var(--red);
+  box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:up .22s cubic-bezier(.2,.8,.3,1);
+  padding:14px 16px calc(18px + env(safe-area-inset-bottom));
+}
+.overlay.center .sheet{max-width:420px;border:1px solid #3a3f45;border-top:2px solid var(--red);animation:pop .2s}
+@keyframes up{from{transform:translateY(24px)}to{transform:none}}
+@keyframes pop{from{transform:scale(.96)}to{transform:none}}
+.sheet h3{margin:0 0 2px;font-family:var(--kai);font-size:17px;letter-spacing:2px;font-weight:500;display:flex;gap:8px;align-items:center}
+.sheet h3 .x{margin-left:auto;width:26px;height:26px;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--muted);background:var(--paper3)}
+.sheet .lead{font-size:12px;color:var(--muted);margin-bottom:10px;letter-spacing:1px}
+.sheet p{font-size:13px;line-height:1.7;margin:0 0 10px}
+.sheet .opts{margin-top:10px}
+.fin{border:1px solid #cbbda0;background:linear-gradient(180deg,#fffdf6,#f6efdd);padding:8px 11px;margin:2px 0 9px}
+.fin .fr{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line2)}
+.fin .fr:last-child{border-bottom:0}
+.fin .fr span{color:#7d7462;letter-spacing:1px}
+.fin .fr b{font-family:var(--num);font-weight:600;letter-spacing:.5px}
+.fin .fr b.up{color:#3f7a4f}
+.fin .fr b.down{color:#a5342d}
+.result{border:1px solid var(--line);background:var(--paper3);padding:10px 11px;font-size:13px;line-height:1.7;margin:4px 0 12px}
+.result .deltas{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:6px;font-size:11.5px;color:var(--ink2);font-family:var(--num)}
+.result .deltas span.up{color:#3f7a4f}
+.result .deltas span.down{color:#a5342d}
+
+/* 提示 */
+.toast{
+  position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:80;
+  background:rgba(30,34,38,.94);color:#f7efdd;font-size:12.5px;letter-spacing:1px;
+  padding:8px 16px;border-left:2px solid var(--red);max-width:88vw;
+  animation:toastIn .2s ease,toastOut .3s ease 2.2s forwards;
+}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastOut{to{opacity:0;transform:translate(-50%,-4px)}}
+
+/* 结局 */
+.ending{text-align:center;padding:8px 2px 4px}
+.ending .big{font-family:var(--kai);font-size:26px;letter-spacing:6px;color:var(--red)}
+.ending .grade{font-family:var(--kai);font-size:54px;line-height:1.1;color:var(--ink);margin:2px 0 0}
+.ending .ttl{font-size:12px;color:var(--muted);letter-spacing:3px}
+.ending .txt{text-align:left;font-size:13px;line-height:1.8;margin-top:10px}
+.tally{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:12px}
+.tally div{border:1px solid var(--line);background:var(--paper3);padding:6px 8px;display:flex;justify-content:space-between}
+.tally b{font-family:var(--num)}
+
+</style>
+</head>
+<body>
+<a class="toyback" href="/toys/">&#8592; 小玩具</a>
+<style>
+  .toyback{position:fixed;left:14px;bottom:94px;z-index:5;padding:4px 9px;
+    font-family:var(--serif);font-size:12px;letter-spacing:1.5px;text-decoration:none;
+    color:rgba(38,42,50,.42);background:rgba(255,253,246,.72);
+    border:1px solid rgba(38,42,50,.14);backdrop-filter:blur(2px)}
+  .toyback:hover{color:#a5342d;border-color:rgba(165,52,45,.42)}
+  @media (max-width:560px){.toyback{display:none}}
+</style>
+<div class="phone">
+  <header id="hdr"></header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="modal" class="overlay" style="display:none"></div>
+<script>
+/* 民国烽途 · 一九二六 —— 单文件原型（无依赖） */
+(function () {
+  'use strict';
+
+  /* ================= 工具 ================= */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var ri = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+  var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+
+  /* ================= 静态数据 ================= */
+  var RANKS = [
+    { t: '见习副官兼任排附', s: '排附', cap: 160, pay: 58, need: [0, 0, 0], unit: '第一营第三连第一排' },
+    { t: '第三连第一排排长', s: '排长', cap: 190, pay: 70, need: [26, 15, 4], unit: '第一营第三连第一排' },
+    { t: '第三连副连长', s: '连附', cap: 230, pay: 86, need: [64, 28, 8], unit: '第一营第三连' },
+    { t: '第三连连长', s: '连长', cap: 320, pay: 108, need: [104, 38, 13], unit: '第一营第三连' },
+    { t: '第一营营附', s: '营附', cap: 380, pay: 126, need: [156, 50, 19], unit: '第七十四军第五十八师第一七二团第一营' },
+    { t: '第一营营长', s: '营长', cap: 520, pay: 150, need: [218, 60, 27], unit: '第一七二团第一营' },
+    { t: '第一七二团副团长', s: '团附', cap: 620, pay: 172, need: [290, 70, 35], unit: '第一七二团' },
+    { t: '第一七二团团长', s: '团长', cap: 900, pay: 210, need: [372, 80, 43], unit: '第一七二团' }
+  ];
+
+  var POSTS = {
+    fuli: { n: '听用 · 未任职', note: '留在身边听候差遣，忠诚缓升' },
+    fuguan: { n: '见习副官兼任排附', note: '随侍本官，掌传令与值日' },
+    paidui: { n: '第一排排长', note: '带兵操练，直接掌握一排枪杆' },
+    junxu: { n: '军需账房官', note: '管钱款，把持公家拨款与报销' },
+    junxie: { n: '军械管库官', note: '管装备，把持枪炮保养与弹药' },
+    wenshu: { n: '文书账房', note: '管账册文书，代拟呈文与密电' },
+    jingwei: { n: '警卫队长', note: '统贴身卫兵，管宿卫与行踪' }
+  };
+  var POST_ORDER = ['junxu', 'junxie', 'wenshu', 'jingwei', 'paidui', 'fuguan'];
+
+  var GRADE = ['上等兵', '下士', '中士', '上士', '准尉', '少尉'];
+
+  var MAP_NODES = [
+    { n: '广州', own: 'guo', o: '国民政府', d: '北伐誓师之地，党军根本' },
+    { n: '长沙', own: 'guo', o: '国民革命军', d: '湘军唐生智部来归' },
+    { n: '武汉', own: 'zhi', o: '吴佩孚', d: '直系老巢，兵工厂林立' },
+    { n: '南昌', own: 'wan', o: '孙传芳', d: '五省联军，据长江下游' },
+    { n: '南京', own: 'guo', o: '中央系', d: '本军官长的班底所在' },
+    { n: '上海', own: 'wan', o: '孙传芳', d: '华洋杂处，商团与帮会并立' },
+    { n: '济南', own: 'feng', o: '张宗昌', d: '鲁军盘踞，兵多而杂' },
+    { n: '北京', own: 'feng', o: '张作霖', d: '奉系中枢，号令北方' }
+  ];
+
+  var BATTLES = [
+    { key: 'wuchang', y: 1926, m: 9, name: '武昌攻城', enemy: '吴佩孚部 · 刘玉春师', est: 122, desc: '北伐军围武昌四十余日，城垣坚厚，守军据蛇山炮台死守。' },
+    { key: 'nanchang', y: 1926, m: 11, name: '南昌反击', enemy: '孙传芳部 · 卢香亭师', est: 150, desc: '孙传芳集中主力反扑南昌，铁路沿线反复易手。' },
+    { key: 'shanghai', y: 1927, m: 3, name: '淞沪之役', enemy: '孙传芳部 · 淞沪守军', est: 186, desc: '工人罢工接应，军阀残部退守租界外围，街巷争夺惨烈。' },
+    { key: 'longtan', y: 1927, m: 8, name: '龙潭血战', enemy: '孙传芳残部 · 渡江反扑', est: 232, desc: '孙军七万渡江，龙潭一带尸积如山，此为北伐最险之役。' },
+    { key: 'jinan', y: 1928, m: 5, name: '济南入城', enemy: '张宗昌部 · 溃兵', est: 158, desc: '奉鲁联军北溃，济南城外商埠已见日军旗号，前途未卜。' }
+  ];
+
+  /* ================= 人物 ================= */
+  function freshOfficers() {
+    return [
+      { id: 'zhao', name: '赵子烈', age: 28, fem: false, faction: '心腹嫡系（核心班底）', ft: 'core', loy: 88, skill: 72, post: 'fuguan', gd: 3, merit: 0,
+        coat: '廿五年式 · 土黄', uni: '#8d7a4e', uni2: '#6f5f3c',
+        note: '沉稳敢战，枪法精准，贴身防务警惕极高',
+        hist: ['1926年1月 随长官赴任国民革命军陆军第七十四军第五十八师第一七二团第一营第三连第一排，以心腹嫡系身份入幕听用。'] },
+      { id: 'zhou', name: '周铁山', age: 34, fem: false, faction: '行伍旧部', ft: 'local', loy: 76, skill: 58, post: 'paidui', gd: 3, merit: 0,
+        coat: '廿五年式 · 灰布 · 老行伍', uni: '#7d766a', uni2: '#5f594e',
+        note: '打了十年仗，兵都服他；认死理，见不得克扣',
+        hist: ['1916年 入湘军当兵，历排、连、营诸役。', '1925年 随部改编，编入第一七二团。'] },
+      { id: 'wang', name: '王文彬', age: 26, fem: false, faction: '黄埔四期（中央系）', ft: 'hs', loy: 61, skill: 84, post: 'fuli', gd: 3, merit: 0,
+        coat: '黄埔装束 · 灰蓝', uni: '#4d5f6b', uni2: '#3a4a54',
+        note: '操典烂熟，眼高于顶；不服资历，只服本事',
+        hist: ['1926年1月 黄埔四期步科毕业，分发本团见习。'] },
+      { id: 'he', name: '何金标', age: 46, fem: false, faction: '军需旧人', ft: 'civ', loy: 54, skill: 66, post: 'junxu', gd: 2, merit: 0,
+        coat: '长衫外加军褂 · 不伦不类', uni: '#5c5445', uni2: '#453f34',
+        note: '算盘打得比枪准，账面上从不吃亏',
+        hist: ['1919年 在湖北督军署当差，管过军需。', '1925年 经同乡引荐入本团充军需。'] },
+      { id: 'sun', name: '孙玉琴', age: 30, fem: true, faction: '文案', ft: 'civ', loy: 81, skill: 71, post: 'wenshu', gd: 2, merit: 0,
+        coat: '阴丹士林旗袍 · 外罩军大衣', uni: '#54687a', uni2: '#3f4f5d',
+        note: '字迹清峻，账目过目不忘；话少，眼睛毒',
+        hist: ['1921年 女子师范毕业，任小学教员。', '1926年2月 入营办理文书。'] },
+      { id: 'wu', name: '吴少卿', age: 32, fem: false, faction: '行伍旧部', ft: 'local', loy: 84, skill: 62, post: 'jingwei', gd: 3, merit: 0,
+        coat: '廿五年式 · 土黄 · 卫兵装', uni: '#877a55', uni2: '#695f42',
+        note: '沉默寡言，枪不离身；夜里三步一回头',
+        hist: ['1919年 在保定当巡警。', '1924年 投军，历警卫、传令诸职。'] },
+      { id: 'li', name: '李慕白', age: 24, fem: false, faction: '黄埔六期', ft: 'hs', loy: 69, skill: 88, post: 'fuli', gd: 2, merit: 0,
+        coat: '学生装外罩军衣', uni: '#6d6a5c', uni2: '#545246',
+        note: '地图作业极漂亮，真枪没见过几回',
+        hist: ['1925年 入黄埔六期，未及毕业即随军北伐。'] }
+    ];
+  }
+
+  /* ================= 状态 ================= */
+  var SAVE_KEY = 'mgft_save_v1';
+  var S = null;
+
+  function fresh() {
+    return {
+      view: 'shuai', sub: { zhanshi: 'battle' },
+      y: 1926, m: 2, ap: 3,
+      silver: 148, grain: 96, troops: 132, morale: 64, train: 32,
+      trust: 42, fame: 8, merit: 0,
+      rank: 0,
+      officers: freshOfficers(),
+      rel: { mother: { hp: 58 }, wife: { love: 72 }, brother: { study: 10 } },
+      todos: [{ id: 'shangtuan' }, { id: 'qianxiang' }], battle: null, doneBattles: [],
+      log: [], flags: {}, over: null,
+      stats: { battles: 0, wins: 0, months: 0 }
+    };
+  }
+
+  function apMax() { return 3 + (S.rank >= 4 ? 1 : 0); }
+  function rankObj() { return RANKS[S.rank]; }
+  function dateStr() { return S.y + '.' + pad(S.m); }
+  function gz() { return S.y - 1911; }
+  function officer(id) { for (var i = 0; i < S.officers.length; i++) if (S.officers[i].id === id) return S.officers[i]; return null; }
+  function postHolder(post) {
+    for (var i = 0; i < S.officers.length; i++) if (S.officers[i].post === post) return S.officers[i];
+    return null;
+  }
+  function bestCommander() {
+    var best = 40;
+    S.officers.forEach(function (o) {
+      if (o.post === 'paidui' || o.post === 'fuguan' || o.post === 'fuli') best = Math.max(best, o.skill);
+    });
+    return best;
+  }
+  function avgLoy() {
+    var s = 0; S.officers.forEach(function (o) { s += o.loy; });
+    return Math.round(s / S.officers.length);
+  }
+
+  function log(t, hot) {
+    S.log.unshift({ d: dateStr(), t: t, hot: !!hot });
+    if (S.log.length > 40) S.log.length = 40;
+  }
+
+  /* ================= 存档 ================= */
+  function saveLocal() {
+    if (S && S._demo) return;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 无痕模式忽略 */ }
+  }
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      var o = JSON.parse(raw);
+      if (!o || !o.officers) return false;
+      S = o;
+      return true;
+    } catch (e) { return false; }
+  }
+  function hasSave() {
+    try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
+  }
+
+  /* ================= 渲染：通用 ================= */
+  function portrait(o) {
+    var c = o.uni || '#8d7a4e', c2 = o.uni2 || '#6f5f3c', skin = '#dcc0a2';
+    var face = '<path d="M36 54c0-12 7-18 16-18s16 6 16 18v20c0 10-7 16-16 16s-16-6-16-16z" fill="' + skin + '"/>' +
+      '<circle cx="36" cy="66" r="3" fill="#cfae8c"/><circle cx="68" cy="66" r="3" fill="#cfae8c"/>' +
+      '<path d="M42 62h5M57 62h5" stroke="#4a3a2c" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<ellipse cx="45" cy="66.5" rx="1.8" ry="1.4" fill="#3b3128"/><ellipse cx="59" cy="66.5" rx="1.8" ry="1.4" fill="#3b3128"/>' +
+      '<path d="M52 65v6l-2.2 1.8" fill="none" stroke="#b08a66" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<path d="M48 78q4 2.4 8 0" fill="none" stroke="#9c6b52" stroke-width="1.3" stroke-linecap="round"/>';
+    var hat = o.fem ? (
+      '<path d="M32 60c-1-18 9-29 20-29s21 11 20 29l-3-5c-2-11-9-16-17-16s-15 5-17 16z" fill="#24262a"/>' +
+        '<path d="M34 52c2-12 8-19 18-19s16 7 18 19c-5-5-11-7-18-7s-13 2-18 7z" fill="#2b2d32"/>'
+    ) : (
+      '<path d="M31 52c0-12 8-20 21-20s21 8 21 20z" fill="' + c2 + '"/>' +
+        '<path d="M31 46h42v7H31z" fill="#5b4f31"/>' +
+        '<path d="M29 53h46l-5 6H34z" fill="#26251f"/>' +
+        '<path d="M31 53h42" stroke="rgba(255,255,255,.16)" stroke-width="1"/>' +
+        '<circle cx="52" cy="42" r="2.8" fill="#c9a45c"/>'
+    );
+    return '<svg viewBox="0 0 104 128" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ece4d1"/><stop offset="1" stop-color="#dcd2b8"/></linearGradient></defs>' +
+      '<rect width="104" height="128" fill="url(#pg)"/>' +
+      '<path d="M12 128c2-16 10-25 22-30h36c12 5 20 14 22 30z" fill="' + c + '"/>' +
+      '<path d="M12 128c2-16 10-25 22-30h5L26 128z" fill="rgba(0,0,0,.12)"/>' +
+      '<path d="M92 128c-2-16-10-25-22-30h-5l13 30z" fill="rgba(0,0,0,.12)"/>' +
+      '<rect x="46" y="86" width="12" height="12" fill="#cfae8c"/>' +
+      '<path d="M46 86h12v3H46z" fill="rgba(0,0,0,.12)"/>' +
+      '<path d="M40 96l12 14 12-14-6-2-6 8-6-8z" fill="' + c2 + '"/>' +
+      '<path d="M40 96l7 1-3 6-6-4z" fill="#c9a45c"/><path d="M64 96l-7 1 3 6 6-4z" fill="#c9a45c"/>' +
+      '<path d="M52 108v20" stroke="rgba(0,0,0,.16)" stroke-width="1.1"/>' +
+      '<circle cx="52" cy="113" r="1.5" fill="#c9a45c"/><circle cx="52" cy="121" r="1.5" fill="#c9a45c"/>' +
+      face + hat +
+      '</svg>';
+  }
+
+  function myGrade() {
+    var g = ['少尉', '少尉', '中尉', '中尉', '上尉', '上尉', '少校', '中校'];
+    return g[Math.min(S.rank, g.length - 1)];
+  }
+  function meter(label, v) {
+    return '<span class="meter"><span class="mt"><b>' + label + '</b><i>' + Math.round(v) + ' / 100</i></span>' +
+      '<span class="mk"><i style="width:' + clamp(v, 0, 100) + '%"></i></span></span>';
+  }
+  function barCls(key) { return key; }
+  function bar(label, val, max, cls) {
+    var p = clamp(val / max * 100, 0, 100);
+    return '<div class="bar ' + cls + '"><div class="t"><span>' + label + '</span><b>' + Math.round(val) + ' / ' + max + '</b></div>' +
+      '<div class="track"><div class="fill" style="width:' + p + '%"></div></div></div>';
+  }
+
+  function officerRow(o) {
+    return '<button class="row" data-cmd="officer" data-arg="' + o.id + '">' +
+      '<span class="av">' + o.name.charAt(0) + '</span>' +
+      '<span class="nm"><b>' + o.name + ' <span class="post">' + GRADE[o.gd] + '</span></b>' +
+      '<span class="sub">' + POSTS[o.post].n + ' · ' + o.faction + '</span>' +
+      '<span class="loy"><i style="width:' + o.loy + '%"></i></span></span>' +
+      '<span class="mini"><b>' + o.loy + '</b>忠诚<em>才能 ' + o.skill + '</em></span></button>';
+  }
+
+  /* ================= 渲染：顶栏 ================= */
+  function renderHeader() {
+    var pend = S.todos.length;
+    return '<div class="brandrow">' +
+      '<div class="seal-logo">烽</div>' +
+      '<div class="brand">民国烽途<small>MINGUO FENGTU · 一九二六</small></div>' +
+      '</div>' +
+      '<div class="metarow">' +
+      '<div class="chip"><span><b>' + dateStr() + '</b><span class="sm">民国' + gz() + '年' + S.m + '月</span></span></div>' +
+      '<div class="chip ap"><span><b>' + S.ap + ' / ' + apMax() + '</b><span class="sm">行动力</span></span></div>' +
+      '<button class="chip pending" data-cmd="todos"><span>推进</span><span class="cnt">' + pend + '</span><span>条</span></button>' +
+      '</div>';
+  }
+
+  /* ================= 渲染：帅帐 ================= */
+  function viewShuai() {
+    var r = rankObj();
+    var h = '';
+
+    h += '<div class="sec"><div class="card"><div class="self">' +
+      '<div class="cn"><div class="rank">' + r.t + '</div>' +
+      '<div class="unit">国民革命军第七十四军第五十八师第一七二团 · ' + r.unit + '</div>' +
+      '<span class="faction">南京国民政府 · 中央系</span></div>' +
+      '<div class="grade"><span class="g1">本官</span><b>' + myGrade() + '</b><span class="g2">廿五年式</span></div>' +
+      '</div>' +
+      '<div class="res">' +
+      '<div class="i"><span>银元</span><b>' + Math.round(S.silver) + '</b></div>' +
+      '<div class="i"><span>粮秣</span><b>' + Math.round(S.grain) + '</b></div>' +
+      '<div class="i"><span>兵员</span><b>' + Math.round(S.troops) + '<small>/' + r.cap + '</small></b></div>' +
+      '<div class="i"><span>战功</span><b>' + Math.round(S.merit) + '</b></div>' +
+      '</div>' +
+      '<div class="bars">' +
+      bar('士气', S.morale, 100, 'moral') +
+      bar('训练', S.train, 100, 'train') +
+      bar('上峰信任', S.trust, 100, 'trust') +
+      bar('声望', S.fame, 100, 'fame') +
+      '</div>' +
+      '</div></div>';
+
+    // 行动
+    h += '<div class="sec"><div class="sechead"><h2>本案处置</h2><span class="sub">每条耗行动力一点</span>' +
+      '<span class="right">行动力 ' + S.ap + ' / ' + apMax() + '</span></div><div class="acts">';
+    ACTIONS.forEach(function (a) {
+      var dis = S.ap < 1 || (a.silver && S.silver < a.silver);
+      h += '<button class="act' + (dis ? ' disabled' : '') + '" data-cmd="act" data-arg="' + a.id + '"' + (dis ? ' disabled' : '') + '>' +
+        '<span class="cost">行动 1</span><i class="ic">' + a.ic + '</i><b>' + a.name + '</b><em>' + a.note + '</em></button>';
+    });
+    h += '</div></div>';
+
+    // 待办
+    h += '<div class="sec"><div class="sechead"><h2>待办</h2><span class="sub">本月须有交代</span>' +
+      '<span class="right">' + S.todos.length + ' 条</span></div>';
+    if (!S.todos.length) {
+      h += '<div class="card" style="color:#8a8172;font-size:12.5px">营中无事，等因奉此。可结束本月。</div>';
+    } else {
+      S.todos.forEach(function (t, i) {
+        var d = TODO_BY_ID[t.id];
+        h += '<div class="todo"><div class="th"><b>' + d.title + '</b><span class="tag">' + d.tag + '</span>' +
+          '<span class="due">须在本月交代</span></div>' +
+          '<p>' + d.body + '</p><div class="go"><button class="btn sm" data-cmd="todo" data-arg="' + i + '">处置</button>' +
+          '<button class="btn sm ghost" data-cmd="todoInfo" data-arg="' + i + '">细看</button></div></div>';
+      });
+    }
+    h += '</div>';
+
+    // 结束本月
+    h += '<div class="sec"><button class="btn dark" style="width:100%;padding:9px" data-cmd="endmonth">结束本月 · 推进时间</button>' +
+      '<div style="text-align:center;font-size:10.5px;color:#8a8172;margin-top:6px;letter-spacing:1px">未处置的待办将在月底记过</div></div>';
+
+    // 日志
+    h += '<div class="sec"><div class="sechead"><h2>营中日录</h2></div><div class="card log">';
+    if (!S.log.length) h += '<div class="row"><span class="d">' + dateStr() + '</span><span class="t">到任第三日，营中尚无大事。</span></div>';
+    S.log.slice(0, 8).forEach(function (l) {
+      h += '<div class="row' + (l.hot ? ' hot' : '') + '"><span class="d">' + l.d + '</span><span class="t">' + l.t + '</span></div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
+  /* ================= 渲染：编制 ================= */
+  function viewBianzhi() {
+    var r = rankObj();
+    var short = Math.max(0, r.cap - S.troops);
+    var h = '';
+    h += '<div class="sec"><div class="sechead"><h2>本部编制</h2><span class="sub">序列 · 名册</span></div>' +
+      '<div class="card"><div class="self"><div class="cn">' +
+      '<div class="rank" style="font-size:15px">' + r.unit + '</div>' +
+      '<div class="unit">隶属 第七十四军第五十八师第一七二团第一营</div>' +
+      '<div class="unit">兵额 ' + Math.round(S.troops) + ' / 满编 ' + r.cap + '　缺额 ' + Math.round(short) + '</div>' +
+      '</div><div class="grade">编制<br>' + (S.troops >= r.cap * 0.9 ? '足' : S.troops >= r.cap * 0.6 ? '半' : '缺') + '</div></div>' +
+      '<div class="bars">' + bar('训练', S.train, 100, 'train') + bar('士气', S.morale, 100, 'moral') + '</div>' +
+      '<div class="hr"></div><div class="prose" style="font-size:12px">' +
+      '<p>营长 <b>陈敬堂</b>（保定军校出身，老上司，面上客气，心里记账）</p>' +
+      '<p>本连欠饷 <b>' + (S.flags.owe || 0) + '</b> 个月　军械库存 <b>' + Math.round(S.train) + '</b> 成新</p>' +
+      '</div></div></div>';
+
+    h += '<div class="sec"><div class="sechead"><h2>名册</h2><span class="sub">点击查看详情 · 授任</span>' +
+      '<span class="right">' + S.officers.length + ' 员</span></div><div class="card roster">';
+    S.officers.forEach(function (o) { h += officerRow(o); });
+    h += '</div></div>';
+    return h;
+  }
+
+  /* ================= 渲染：战事 ================= */
+  function viewZhanshi() {
+    var h = '<div class="sec"><div class="subtabs">' +
+      '<button class="' + (S.sub.zhanshi === 'battle' ? 'on' : '') + '" data-cmd="sub" data-arg="zhanshi:battle">战役</button>' +
+      '<button class="' + (S.sub.zhanshi === 'map' ? 'on' : '') + '" data-cmd="sub" data-arg="zhanshi:map">军图</button>' +
+      '</div></div>';
+    if (S.sub.zhanshi === 'map') {
+      h += '<div class="sec"><div class="sechead"><h2>天下形势</h2><span class="sub">民国' + gz() + '年' + S.m + '月</span></div><div class="map">';
+      MAP_NODES.forEach(function (n) {
+        h += '<div class="node"><b>' + n.n + '</b><em>' + n.d + '</em>' +
+          '<span class="own ' + n.own + '">' + n.o + '</span></div>';
+      });
+      h += '</div><div class="card" style="margin-top:8px;font-size:12px;color:#5a5347;line-height:1.7">' +
+        '国民革命军自广州誓师，两湖已下，正与孙传芳、张作霖逐鹿长江。你这一排人，在这场大局里连一个点都算不上——但点画多了，就是一条线。</div></div>';
+      return h;
+    }
+    if (S.battle) {
+      var b = BATTLE_BY_KEY[S.battle];
+      var mine = Math.round(battleStrength());
+      h += '<div class="sec"><div class="battlebox"><h3>' + b.name + '</h3>' +
+        '<div style="font-size:12px;color:#5a5347;line-height:1.65">' + b.desc + '</div>' +
+        '<div class="vs"><span>我军 <b>' + Math.round(S.troops) + '</b> 兵 · 战力 <b>' + mine + '</b></span>' +
+        '<span>' + b.enemy + ' · 约 <b>' + b.est + '</b></span></div>' +
+        '<div class="duel"><span class="me" style="width:' + Math.round(mine / (mine + b.est) * 100) + '%"></span>' +
+        '<span class="en" style="width:' + Math.round(b.est / (mine + b.est) * 100) + '%"></span></div>' +
+        '<div class="dueltip"><span>我</span><span>敌</span></div>' +
+        '<div class="opts">' +
+        '<button class="opt" data-cmd="battle" data-arg="assault"><span class="oh"><b>强攻</b><i class="rk hi">险</i></span><em>正面突入，战功最高，伤亡亦重</em></button>' +
+        '<button class="opt" data-cmd="battle" data-arg="flank"><span class="oh"><b>侧击</b><i class="rk mid">机</i></span><em>绕出侧翼，伤亡较轻，胜负难料</em></button>' +
+        '<button class="opt" data-cmd="battle" data-arg="hold"><span class="oh"><b>固守</b><i class="rk lo">稳</i></span><em>依托工事，保存实力，战功微薄</em></button>' +
+        '<button class="opt" data-cmd="battle" data-arg="avoid"><span class="oh"><b>称病避战</b><i class="rk hi">危</i></span><em>上峰必然追究，然可保住这点本钱</em></button>' +
+        '</div></div></div>';
+    } else {
+      h += '<div class="sec"><div class="card" style="font-size:12.5px;color:#5a5347;line-height:1.75">' +
+        '眼下无战事。北伐大军尚在调动，你的排跟着营部驻防。<br>军阀混战年月，战事总归会来——先把兵练好。</div></div>';
+    }
+    h += '<div class="sec"><div class="sechead"><h2>战功簿</h2><span class="sub">累计 ' + S.merit + ' 点</span></div><div class="card">';
+    var rows = [];
+    S.officers.forEach(function (o) {
+      if (o.merit > 0) rows.push('<div class="row" style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px dashed #e6dcc7"><span>' + o.name + ' · ' + POSTS[o.post].n + '</span><b style="font-family:Georgia,serif">' + o.merit + '</b></div>');
+    });
+    h += rows.length ? rows.join('') : '<div style="font-size:12.5px;color:#8a8172">尚无战功可记。</div>';
+    h += '</div></div>';
+    return h;
+  }
+
+  /* ================= 渲染：家宅 ================= */
+  function viewJiazhai() {
+    var m = S.rel.mother, w = S.rel.wife, b = S.rel.brother;
+    var h = '<div class="sec"><div class="sechead"><h2>家宅</h2><span class="sub">眷属 · 家书</span>' +
+      '<span class="right">每月家用 ' + (12 + 6) + ' 元</span></div><div class="homegrid">';
+    h += '<div class="kin"><div class="av">母</div><div class="k"><b>周氏 · 五十八岁</b>' +
+      '<span class="st">' + (m.hp > 60 ? '身子尚可，只是老咳嗽' : m.hp > 30 ? '卧病在床，药不离口' : '病势沉重，已在准备后事') + '</span>' +
+      meter('康健', m.hp) + '</div>' +
+      '<button class="act2" data-cmd="home" data-arg="mother">侍疾<small>银元 -10</small></button></div>';
+    h += '<div class="kin"><div class="av">妻</div><div class="k"><b>沈静仪 · 二十四岁</b>' +
+      '<span class="st">' + (w.love > 70 ? '识文断字，家书里总问你几时回来' : w.love > 40 ? '久不通信，字里行间已有怨气' : '信也懒得写了') + '</span>' +
+      meter('情分', w.love) + '</div>' +
+      '<button class="act2" data-cmd="home" data-arg="wife">家书<small>不耗银元</small></button></div>';
+    h += '<div class="kin"><div class="av">弟</div><div class="k"><b>顾云杉 · 十七岁</b>' +
+      '<span class="st">' + (b.study > 60 ? '在上海念书，来信谈主义谈得热闹' : b.study > 25 ? '在县中读着，心思不定' : '闲在家里，整日听戏') + '</span>' +
+      meter('学业', b.study) + '</div>' +
+      '<button class="act2" data-cmd="home" data-arg="brother">供读<small>银元 -35</small></button></div>';
+    h += '</div></div>';
+    h += '<div class="sec"><div class="card prose" style="font-size:12px;color:#5a5347">' +
+      '<p>你离家时母亲说：「做官不如做人。」这句话你在营里想起过许多次。</p>' +
+      '<p>家书一月一封，纸短情长；军饷寄回三成，余下的都在营里周转。乱世里，家是唯一不打仗的地方。</p>' +
+      '</div></div>';
+    return h;
+  }
+
+  /* ================= 渲染：更多 ================= */
+  function viewMore() {
+    var h = '<div class="sec"><div class="sechead"><h2>案头</h2><span class="sub">存档 · 说明</span></div><div class="card list">';
+    h += '<button class="row" data-cmd="save"><b>存档</b><span>存于本机浏览器</span><span class="arrow">›</span></button>';
+    h += '<button class="row" data-cmd="load"><b>读档</b><span>' + (hasSave() ? '恢复上次进度' : '暂无存档') + '</span><span class="arrow">›</span></button>';
+    h += '<button class="row" data-cmd="reset"><b>重开一局</b><span>弃此局，另起炉灶</span><span class="arrow">›</span></button>';
+    h += '<button class="row" data-cmd="todos"><b>待办清单</b><span>本月 ' + S.todos.length + ' 条</span><span class="arrow">›</span></button>';
+    h += '</div></div>';
+    h += '<div class="sec"><div class="sechead"><h2>玩法</h2></div><div class="card prose">' +
+      '<p><b>行动力</b> 每月三点，处置案件、操练、应酬都要耗一点。用完即止，不可透支。</p>' +
+      '<p><b>待办</b> 每月生出数条，皆有代价与收益。月底未处置者，记过一次：声望与士气俱损。</p>' +
+      '<p><b>晋升</b> 战功、上峰信任、声望三者达标，月底自会转来委任状。</p>' +
+      '<p><b>心腹</b> 军需、军械、文书、警卫四职皆要害。忠诚低者掌钱掌枪，迟早出事；忠诚高者安插上去，月月有进项。</p>' +
+      '<p><b>战事</b> 北伐数战，强攻、侧击、固守、避战各有利弊。战功够了才谈得上编制与官阶。</p>' +
+      '<p><b>结局</b> 民国十七年六月，北伐告一段落，届时结算你这三年的功名与实力。</p>' +
+      '</div></div>';
+    h += '<div class="sec"><div class="card prose" style="font-size:11.5px;color:#8a8172">' +
+      '<p>本作为架空民国文字策略原型。人物、番号、军装多有不合史实处，只取那个时代的气味：欠饷、派系、枪杆子与算盘珠子。</p>' +
+      '<p>一九二六 — 一九二八 · 三年 · 只需一个浏览器</p></div></div>';
+    return h;
+  }
+
+  /* ================= 渲染：结局 ================= */
+  function viewEnding() {
+    var e = S.over;
+    return '<div class="sec"><div class="ending">' +
+      '<div class="ttl">民国十七年六月 · 北伐告一段落</div>' +
+      '<div class="big">' + e.title + '</div>' +
+      '<div class="grade">' + e.grade + '</div>' +
+      '<div class="ttl">考评</div>' +
+      '<div class="txt">' + e.text + '</div>' +
+      '<div class="tally">' +
+      '<div><span>官阶</span><b>' + e.rank + '</b></div>' +
+      '<div><span>战功</span><b>' + Math.round(S.merit) + '</b></div>' +
+      '<div><span>兵员</span><b>' + Math.round(S.troops) + '</b></div>' +
+      '<div><span>声望</span><b>' + Math.round(S.fame) + '</b></div>' +
+      '<div><span>上峰信任</span><b>' + Math.round(S.trust) + '</b></div>' +
+      '<div><span>部属忠诚</span><b>' + avgLoy() + '</b></div>' +
+      '<div><span>历战</span><b>' + S.stats.battles + ' 役</b></div>' +
+      '<div><span>胜绩</span><b>' + S.stats.wins + ' 胜</b></div>' +
+      '</div>' +
+      '<div style="margin-top:16px;display:flex;gap:8px"><button class="btn" style="flex:1" data-cmd="reset">再走一程</button>' +
+      '<button class="btn ghost" style="flex:1" data-cmd="endingLog">历年日录</button></div>' +
+      '</div></div>';
+  }
+
+  /* ================= 行动 ================= */
+  var ACTIONS = [
+    { id: 'drill', ic: '操', name: '操练部队', note: '训练 +7 · 士气 +2 · 银元 -4', silver: 4, run: function () {
+      S.train = clamp(S.train + ri(6, 9), 0, 100);
+      S.morale = clamp(S.morale + 2, 0, 100);
+      S.silver -= 4;
+      postHolder('paidui') && (postHolder('paidui').loy = clamp(postHolder('paidui').loy + 2, 0, 100));
+      log('你在打谷场上盯了一下午的队列，士兵们晒得脱皮，口令倒是齐了。');
+      return { text: '日头底下练了半日队列与射击，汗水在土黄的军衣上洇出一片深色。' };
+    } },
+    { id: 'patrol', ic: '巡', name: '巡视营区', note: '部属忠诚 +2 · 或查出贪墨', run: function () {
+      S.officers.forEach(function (o) { o.loy = clamp(o.loy + ri(1, 3), 0, 100); });
+      S.morale = clamp(S.morale + 1, 0, 100);
+      var holder = postHolder('junxu');
+      if (holder && holder.loy < 62 && Math.random() < 0.6) {
+        var s = ri(15, 30);
+        S.silver += s;
+        holder.loy = clamp(holder.loy - 7, 0, 100);
+        log('军需账上短了 ' + s + ' 元，何金标跪着说是「暂借」。', true);
+        return { text: '你夜里查账，揪出军需账房私挪公款，当场追回 ' + s + ' 元。何金标脸色发白，你知道他记恨上了。' };
+      }
+      log('你带警卫走了一圈营房，伙房的米是真的，枪架上的枪也是擦过的。');
+      return { text: '从伙房走到枪架，从马厩走到哨位。兵们见你亲自来查，规矩了许多。' };
+    } },
+    { id: 'visit', ic: '拜', name: '拜访上官', note: '上峰信任 +5', run: function () {
+      S.trust = clamp(S.trust + ri(4, 7), 0, 100);
+      if (Math.random() < 0.3) S.fame = clamp(S.fame + 1, 0, 100);
+      log('你到团部递了名片，营长留你吃了盏茶。');
+      return { text: '团部里烟气腾腾。营长问你兵练得怎样，你把数字报得不高不低——说满了是吹，说少了是懒。' };
+    } },
+    { id: 'banquet', ic: '宴', name: '宴请同僚', note: '声望 +4 · 银元 -15', silver: 15, run: function () {
+      S.fame = clamp(S.fame + ri(3, 5), 0, 100);
+      S.silver -= 15;
+      S.trust = clamp(S.trust + 1, 0, 100);
+      log('你在城南小馆子摆了一桌，三个连附喝到脸红。');
+      return { text: '一桌花雕、四样冷盘。酒到半酣，有人骂军需，有人骂团长，你只笑不说话。' };
+    } },
+    { id: 'raise', ic: '饷', name: '筹措军饷', note: '银元 +35~55 · 声望 -4', run: function () {
+      var s = ri(35, 55);
+      S.silver += s;
+      S.fame = clamp(S.fame - ri(3, 5), 0, 100);
+      if (Math.random() < 0.35) S.trust = clamp(S.trust - 3, 0, 100);
+      log('你向商会「借」了 ' + s + ' 元，借据上写的是「乐输」。');
+      return { text: '商会会长陪着笑，银子点得很慢。走的时候你听见他低声说：「又是兵。」' };
+    } },
+    { id: 'recruit', ic: '募', name: '招募兵员', note: '兵员 +18 · 银元 -30', silver: 30, run: function () {
+      var cap0 = rankObj().cap;
+      var add = Math.min(18, Math.max(0, cap0 - S.troops));
+      S.troops += add;
+      S.silver -= 30;
+      S.train = clamp(S.train - 3, 0, 100);
+      log('城门口支了招兵旗，收了 ' + add + ' 个新兵，多是破产农户与流亡学生。');
+      return { text: '招兵旗下排了半条街。新兵里有挑担的、有念过书的，也有抽大烟的——你让军医一个个验过。' };
+    } },
+    { id: 'appoint', ic: '插', name: '安插心腹', note: '调换要害职位', run: function () { openPosts(); return null; } },
+    { id: 'home', ic: '书', name: '家书一封', note: '士气 +3 · 眷属情分', run: function () {
+      S.morale = clamp(S.morale + 3, 0, 100);
+      S.rel.wife.love = clamp(S.rel.wife.love + 4, 0, 100);
+      S.rel.mother.hp = clamp(S.rel.mother.hp + 2, 0, 100);
+      log('就着油灯写了半宿家书，末了只落一句「勿念」。');
+      return { text: '信写了两张，撕了一张。寄回去的那张说营里吃得饱、穿得暖，说自己升了官——其实还没有。' };
+    } }
+  ];
+  var ACT_BY_ID = {};
+  ACTIONS.forEach(function (a) { ACT_BY_ID[a.id] = a; });
+
+  function doAction(id) {
+    var a = ACT_BY_ID[id];
+    if (!a) return;
+    if (S.ap < 1) { toast('行动力已尽，须待下月'); return; }
+    if (a.silver && S.silver < a.silver) { toast('银元不足'); return; }
+    var before = snap();
+    var r = a.run();
+    if (!r) { render(); return; }  // 打开了弹层，行动力在弹层里扣
+    S.ap -= 1;
+    toast(r.text);
+    commit();
+  }
+
+  /* ================= 数值快照 & 变更提示 ================= */
+  function snap() {
+    return { silver: S.silver, grain: S.grain, troops: S.troops, morale: S.morale, train: S.train, trust: S.trust, fame: S.fame, merit: S.merit };
+  }
+  function deltaText(before, extra) {
+    var keys = { silver: '银元', grain: '粮秣', troops: '兵员', morale: '士气', train: '训练', trust: '信任', fame: '声望', merit: '战功' };
+    var out = [];
+    Object.keys(keys).forEach(function (k) {
+      var d = Math.round(S[k] - before[k]);
+      if (d !== 0) out.push('<span class="' + (d > 0 ? 'up' : 'down') + '">' + keys[k] + ' ' + (d > 0 ? '+' : '') + d + '</span>');
+    });
+    if (extra) extra.forEach(function (e) { out.push('<span class="' + (e[1] > 0 ? 'up' : 'down') + '">' + e[0] + ' ' + (e[1] > 0 ? '+' : '') + e[1] + '</span>'); });
+    return out.length ? '<div class="deltas">' + out.join('') + '</div>' : '';
+  }
+
+  function commit() {
+    saveLocal();
+    render();
+  }
+
+  /* ================= 待办 ================= */
+  var TODO_DEFS = [
+    { id: 'qianxiang', tag: '军需', title: '欠饷风波',
+      body: '第三连欠饷已两月。昨夜有兵在伙房里围着军需账房吵，说「不发饷就散伙」。',
+      opts: [
+        { label: '挪用军械款，先补半个月', note: '银元 -40 · 士气 +10 · 军械官忠诚 -6', run: function () {
+          S.silver -= 40; S.morale = clamp(S.morale + 10, 0, 100); S.flags.owe = 0;
+          var h = postHolder('junxie'); if (h) h.loy = clamp(h.loy - 6, 0, 100);
+          log('你挪了军械款补饷，士兵当晚吃了顿干饭。', true);
+          return { text: '饷银发下去，营里安静了。军械库的账上多了个窟窿，管库的老刘看你的眼神不太对。' };
+        } },
+        { label: '向上峰请饷，据实呈报', note: '信任 -4 · 下月得饷', run: function () {
+          S.trust = clamp(S.trust - 4, 0, 100);
+          S.flags.backpay = (S.flags.backpay || 0) + 40;
+          log('你把欠饷情形写成呈文递上去，团部批了「候核」。');
+          return { text: '呈文递上去三天，批下来「候核」两个字。兵们听说上面知道了，情绪稍平——但钱还是没影。' };
+        } },
+        { label: '压下不报，令各排自行约束', note: '士气 -12 · 声望 -2 · 或生哗变', run: function () {
+          S.morale = clamp(S.morale - 12, 0, 100); S.fame = clamp(S.fame - 2, 0, 100);
+          if (Math.random() < 0.4) { S.troops = Math.max(20, S.troops - ri(6, 12)); log('当夜跑了几个兵，排里气氛更坏。', true); return { text: '你把几个带头的叫来训了一顿，压是压下去了。天亮时点卯，少了七八个人。' }; }
+          return { text: '你让各排长自己弹压。没人闹，可营里那股子怨气，像雨前的闷雷。' };
+        } }
+      ] },
+    { id: 'junxie', tag: '军械', title: '库房短少',
+      body: '军械库盘点，少了整整两箱子弹。管库的说「册子上本来就这样」。',
+      opts: [
+        { label: '彻查，按军法办', note: '追回银元 · 军械官忠诚 -10 · 声望 +3', run: function () {
+          var s = ri(20, 35); S.silver += s; S.fame = clamp(S.fame + 3, 0, 100);
+          var h = postHolder('junxie'); if (h) h.loy = clamp(h.loy - 10, 0, 100);
+          log('军械库查出私卖弹药，追回 ' + s + ' 元。', true);
+          return { text: '两箱子弹是被卖给了城外的土匪。管库的跪在院子里，你按军法打了他二十军棍，追回 ' + s + ' 元。' };
+        } },
+        { label: '暗中补账，不使外扬', note: '银元 -25 · 军械官忠诚 +6', run: function () {
+          S.silver -= 25;
+          var h = postHolder('junxie'); if (h) h.loy = clamp(h.loy + 6, 0, 100);
+          return { text: '你自掏二十五元把账做平，只对管库的说了一句「下不为例」。他磕了个头，从此更听你的话。' };
+        } },
+        { label: '据实上报团部', note: '信任 +3 · 部属忠诚 -4', run: function () {
+          S.trust = clamp(S.trust + 3, 0, 100);
+          S.officers.forEach(function (o) { o.loy = clamp(o.loy - 4, 0, 100); });
+          log('你把军械短少报了上去，团部派员查办。');
+          return { text: '团部派了军法官来查，事情闹大。上峰说你「敢于任事」，底下人却觉得你不护自己人。' };
+        } }
+      ] },
+    { id: 'shangtuan', tag: '外事', title: '商团借款',
+      body: '上海商团派人来，愿借三千银元，条件是派一个排去护商三个月。',
+      opts: [
+        { label: '应下，派兵护商', note: '银元 +60 · 声望 +3 · 兵员 -10', run: function () {
+          S.silver += 60; S.fame = clamp(S.fame + 3, 0, 100);
+          S.troops = Math.max(30, S.troops - 10);
+          log('与商团签了护商合同，先收定金六十元。');
+          return { text: '合同用毛笔写在宣纸上，双方各执一份。你派的那个排走的时候，兵们倒挺高兴——护商有酒喝。' };
+        } },
+        { label: '婉言谢绝', note: '声望 -1', run: function () {
+          S.fame = clamp(S.fame - 1, 0, 100);
+          return { text: '你让副官回话：军务在身，不便分兵。商团的人笑笑走了——这年头，客气话没人当真。' };
+        } },
+        { label: '加价，要一千定金', note: '银元 +80 · 声望 -3', run: function () {
+          S.silver += 80; S.fame = clamp(S.fame - 3, 0, 100);
+          return { text: '你开口要一千定金，对方居然应了。钱到手，你在同僚眼里的名声也「会办事」起来——不怎么好听的那种。' };
+        } }
+      ] },
+    { id: 'shouli', tag: '人情', title: '营长寿辰',
+      body: '陈营长五十整寿，团里连排长都在凑份子。传令兵来问：你送多少？',
+      opts: [
+        { label: '送厚礼，五十元', note: '银元 -50 · 信任 +9', run: function () {
+          S.silver -= 50; S.trust = clamp(S.trust + 9, 0, 100);
+          log('你送了五十元的寿礼，营长亲自敬了一杯酒。');
+          return { text: '寿堂上挂满红幛子。营长接了你的礼单，多看了你一眼，说：「年轻人，懂事。」' };
+        } },
+        { label: '随大流，十五元', note: '银元 -15 · 信任 +3', run: function () {
+          S.silver -= 15; S.trust = clamp(S.trust + 3, 0, 100);
+          return { text: '你随了十五元，礼单排在中间。不多不少，不显眼。' };
+        } },
+        { label: '不去，托病', note: '信任 -7 · 声望 +1', run: function () {
+          S.trust = clamp(S.trust - 7, 0, 100); S.fame = clamp(S.fame + 1, 0, 100);
+          return { text: '你托病没去。第二天营部传令，你的公文被压了三天才批。' };
+        } }
+      ] },
+    { id: 'tongxue', tag: '派系', title: '同学来函',
+      body: '黄埔同学会来信，邀你入会，说「同学少年，当共图前程」。',
+      opts: [
+        { label: '入会，登名造册', note: '信任 +4 · 声望 +2 · 结黄埔系', run: function () {
+          S.trust = clamp(S.trust + 4, 0, 100); S.fame = clamp(S.fame + 2, 0, 100);
+          S.flags.hs = true;
+          log('你在同学会名册上签了名，按了手印。');
+          return { text: '名册上是密密麻麻的年轻名字，有几个已经阵亡，名字上画了黑框。你签完名，忽然觉得踏实了些。' };
+        } },
+        { label: '观望，不作答复', note: '无' , run: function () {
+          return { text: '你把信压在案头，既没回，也没烧。这年头，站队太早不是好事。' };
+        } },
+        { label: '回信婉拒', note: '声望 -2 · 信任 -1', run: function () {
+          S.fame = clamp(S.fame - 2, 0, 100); S.trust = clamp(S.trust - 1, 0, 100);
+          return { text: '你回信说军务繁忙，容后再议。同学会那边再没来过信。' };
+        } }
+      ] },
+    { id: 'baoguan', tag: '名声', title: '报馆来客',
+      body: '《申报》记者要采访你这个「少年军官」，说想写写北伐前线的下级军官。',
+      opts: [
+        { label: '接受采访，侃侃而谈', note: '声望 +6 · 信任 -2', run: function () {
+          S.fame = clamp(S.fame + 6, 0, 100); S.trust = clamp(S.trust - 2, 0, 100);
+          log('《申报》登了你的半身照，标题是「前线一青年军官」。', true);
+          return { text: '记者问你怎么看北伐，你说「军人以服从为天职」。见报时这句话被加粗了。营长看完报纸，半天没说话。' };
+        } },
+        { label: '谢绝，军人不宜张扬', note: '信任 +2', run: function () {
+          S.trust = clamp(S.trust + 2, 0, 100);
+          return { text: '你让卫兵把人送走。记者临走时说：「可惜了，好题目。」' };
+        } },
+        { label: '让文书代为应付', note: '声望 +2', run: function () {
+          S.fame = clamp(S.fame + 2, 0, 100);
+          return { text: '孙玉琴替你拟了一篇答问，四平八稳。记者抄走了，登出来只有巴掌大一块。' };
+        } }
+      ] },
+    { id: 'tufei', tag: '地方', title: '土匪绑票',
+      body: '邻县土匪绑了商会会长，商会托人求你出兵。县长说「军队不宜干预地方」。',
+      opts: [
+        { label: '出兵剿匪', note: '银元 +40 · 声望 +5 · 战功 +8 · 兵员 -8', run: function () {
+          S.silver += 40; S.fame = clamp(S.fame + 5, 0, 100); S.merit += 8;
+          S.troops = Math.max(30, S.troops - ri(5, 10));
+          S.morale = clamp(S.morale + 2, 0, 100);
+          log('你带一个排出城剿匪，救回商会会长。', true);
+          return { text: '土匪盘在破庙里，一枪没放就跑了。会长被绑在柱子上，见了你哭得像个孩子。商会送来四十元「劳军」。' };
+        } },
+        { label: '推给县府', note: '声望 -4', run: function () {
+          S.fame = clamp(S.fame - 4, 0, 100);
+          return { text: '你说军政分治，请县府自行处置。县长骂了一句「丘八」，声音不大，你听见了。' };
+        } },
+        { label: '收钱不办事', note: '银元 +50 · 声望 -8', run: function () {
+          S.silver += 50; S.fame = clamp(S.fame - 8, 0, 100);
+          return { text: '你收了五十元，说要「上呈团部请示」。会长后来被撕了票，这事在县城传了很久。' };
+        } }
+      ] },
+    { id: 'rishang', tag: '外事', title: '日商干股',
+      body: '日本商社提出合办纱厂，许你两成干股，只求你「在地方上照拂」。',
+      opts: [
+        { label: '严词拒绝', note: '声望 +5', run: function () {
+          S.fame = clamp(S.fame + 5, 0, 100);
+          log('你回绝了日商合办纱厂的提议。');
+          return { text: '你把名片推回去，说「军人不营商」。日商鞠躬告辞，脸上的笑一点没变。' };
+        } },
+        { label: '应允，先拿钱', note: '银元 +80 · 声望 -7', run: function () {
+          S.silver += 80; S.fame = clamp(S.fame - 7, 0, 100);
+          return { text: '八十元很快送到，装在茶叶罐里。你数钱的时候，窗外正过一支游行队伍，喊的是「抵制日货」。' };
+        } },
+        { label: '拖延，不见不拒', note: '无', run: function () {
+          return { text: '你让副官回话「容后再议」，对方也不催。这种事，拖着拖着就淡了。' };
+        } }
+      ] },
+    { id: 'taobing', tag: '军纪', title: '新兵逃营',
+      body: '昨夜三名新兵翻墙跑了，带走了两支枪。排里有人说「抓回来枪毙」。',
+      opts: [
+        { label: '派人追回，从轻发落', note: '兵员 +2 · 士气 -2', run: function () {
+          S.troops += 2; S.morale = clamp(S.morale - 2, 0, 100);
+          return { text: '人追回来了，枪也追回来了。你打了他们一顿板子，留在伙房做饭——逃兵的名册上，不能有你这一笔。' };
+        } },
+        { label: '通缉严办，以儆效尤', note: '士气 -6 · 训练 +3', run: function () {
+          S.morale = clamp(S.morale - 6, 0, 100); S.train = clamp(S.train + 3, 0, 100);
+          return { text: '通缉令贴在城门口。营里安静了，走路都轻手轻脚。' };
+        } },
+        { label: '不问，只当没这回事', note: '声望 -1 · 军械 -2', run: function () {
+          S.fame = clamp(S.fame - 1, 0, 100); S.train = clamp(S.train - 2, 0, 100);
+          return { text: '你没追，也没报。三天后又有两个兵不见了。' };
+        } }
+      ] },
+    { id: 'junyi', tag: '军医', title: '伤兵缺药',
+      body: '伤兵营里二十余人打摆子，奎宁只剩三盒。军医说，再拖要死人。',
+      opts: [
+        { label: '自掏腰包买药', note: '银元 -25 · 士气 +9', run: function () {
+          S.silver -= 25; S.morale = clamp(S.morale + 9, 0, 100);
+          log('你买了奎宁与绷带，伤兵营里安静下来。');
+          return { text: '药是从教会医院买的，贵得离谱。军医说：「长官，这钱你自己出的？」你没答。' };
+        } },
+        { label: '向团部军医处请领', note: '信任 +1 · 士气 -3', run: function () {
+          S.trust = clamp(S.trust + 1, 0, 100); S.morale = clamp(S.morale - 3, 0, 100);
+          return { text: '呈文递上去，领回半箱过期奎宁。药是苦的，兵的心更凉。' };
+        } },
+        { label: '拖着，先紧着能打的', note: '士气 -8 · 兵员 -3', run: function () {
+          S.morale = clamp(S.morale - 8, 0, 100); S.troops = Math.max(20, S.troops - 3);
+          return { text: '两天里死了两个人，都是新兵。军医没说话，只把名册推到你面前。' };
+        } }
+      ] },
+    { id: 'jiaxin', tag: '家宅', title: '家书催归',
+      body: '母亲病重，家书催你回乡一趟。可团里正在备战，告假须营长点头。',
+      opts: [
+        { label: '告假回乡三日', note: '信任 -3 · 母康健 +18 · 士气 +2', run: function () {
+          S.trust = clamp(S.trust - 3, 0, 100); S.rel.mother.hp = clamp(S.rel.mother.hp + 18, 0, 100);
+          S.morale = clamp(S.morale + 2, 0, 100);
+          return { text: '夜里到家，母亲拉着你的手问：「在外头，没做亏心事吧？」你点头。她笑了笑，睡沉了。' };
+        } },
+        { label: '寄钱三十，托人照看', note: '银元 -30 · 母康健 +8', run: function () {
+          S.silver -= 30; S.rel.mother.hp = clamp(S.rel.mother.hp + 8, 0, 100);
+          return { text: '三十元托同乡带回去，附信一封。回信说母亲吃了药，好些了；信末的字歪歪扭扭，是母亲自己写的。' };
+        } },
+        { label: '军务为重，不回去', note: '母康健 -10 · 妻情分 -6', run: function () {
+          S.rel.mother.hp = clamp(S.rel.mother.hp - 10, 0, 100);
+          S.rel.wife.love = clamp(S.rel.wife.love - 6, 0, 100);
+          log('家信来了三封，你一封也没回。', true);
+          return { text: '信压在枕头底下，你一封也没回。夜里梦见老屋的天井，母亲在井边洗衣服，一直没抬头。' };
+        } }
+      ] },
+    { id: 'linbu', tag: '友军', title: '友军借兵',
+      body: '友军团长派人来借一个排去守仓库，说「都是革命同志，通融一时」。',
+      opts: [
+        { label: '借，交个朋友', note: '兵员 -15 · 信任 +3', run: function () {
+          S.troops = Math.max(30, S.troops - 15); S.trust = clamp(S.trust + 3, 0, 100);
+          return { text: '一个排开去守仓库，回来时少了两个人——说是「自愿留下」了。你记下了这个团长的人情。' };
+        } },
+        { label: '婉拒，本部兵力不足', note: '信任 -2', run: function () {
+          S.trust = clamp(S.trust - 2, 0, 100);
+          return { text: '你说本排兵额不及八成，实在抽不出人。来人脸色不好看，回去多半添了几句。' };
+        } },
+        { label: '借，但要他的人来换防', note: '训练 +4 · 信任 +2', run: function () {
+          S.train = clamp(S.train + 4, 0, 100); S.trust = clamp(S.trust + 2, 0, 100);
+          return { text: '你说可以借，但要换人来看防。对方迟疑了一下应了。两边的兵各学了点对方的本事。' };
+        } }
+      ] },
+    { id: 'bingbian', tag: '军纪', title: '哗变风声',
+      body: '有兵在私下传：「不发饷，就把营长绑了。」这话传到你的耳朵里。',
+      opts: [
+        { label: '先发饷，再拿人', note: '银元 -35 · 士气 +6 · 查出为首者', run: function () {
+          S.silver -= 35; S.morale = clamp(S.morale + 6, 0, 100);
+          S.trust = clamp(S.trust + 2, 0, 100);
+          return { text: '饷发下去，风就散了一半。为首的两个兵被带走，你连夜把话问清楚了——是有人在背后煽。' };
+        } },
+        { label: '武装弹压，抓人示众', note: '士气 -10 · 训练 +4 · 信任 +2 · 战功 +5', run: function () {
+          S.morale = clamp(S.morale - 10, 0, 100); S.train = clamp(S.train + 4, 0, 100); S.trust = clamp(S.trust + 2, 0, 100); S.merit += 5;
+          S.flags.iron = true;
+          return { text: '警卫队连夜抓了七个人，绑在操场上跪了一夜。兵们怕了，可眼神变了。' };
+        } },
+        { label: '装作不知，暗中查访', note: '无 · 或生事端', run: function () {
+          if (Math.random() < 0.5) {
+            S.morale = clamp(S.morale - 8, 0, 100); S.troops = Math.max(20, S.troops - ri(4, 8));
+            log('当夜有人趁乱烧了草料棚，跑来十几个兵。', true);
+            return { text: '你没声张，只让警卫队长暗中记人。三天后草料棚起火，你才知道自己晚了一步。' };
+          }
+          return { text: '你让吴少卿一个个去谈，把话套了出来：是隔壁连的兵在煽。你记下了名字，等机会。' };
+        } }
+      ] }
+  ];
+  var TODO_BY_ID = {};
+  TODO_DEFS.forEach(function (d) { TODO_BY_ID[d.id] = d; });
+
+  function addTodo(id) {
+    for (var i = 0; i < S.todos.length; i++) if (S.todos[i].id === id) return false;
+    S.todos.push({ id: id });
+    return true;
+  }
+
+  function rollTodos(n) {
+    var pool = TODO_DEFS.filter(function (d) { return !S.todos.some(function (t) { return t.id === d.id; }); });
+    // 条件加权
+    for (var i = 0; i < n && pool.length; i++) {
+      var weighted = [];
+      pool.forEach(function (d) {
+        var w = 2;
+        if (d.id === 'qianxiang' && S.flags.owe) w = 6;
+        if (d.id === 'bingbian' && S.morale < 50) w = 6;
+        if (d.id === 'jiaxin' && S.rel.mother.hp < 45) w = 6;
+        if (d.id === 'junxie' && S.train < 45) w = 4;
+        if (d.id === 'shangtuan' && S.silver < 60) w = 5;
+        if (d.id === 'baoguan' && S.fame > 30) w = 4;
+        if (d.id === 'rishang' && S.y >= 1927) w = 4;
+        for (var k = 0; k < w; k++) weighted.push(d);
+      });
+      var d = pick(weighted);
+      addTodo(d.id);
+      pool = pool.filter(function (x) { return x.id !== d.id; });
+    }
+  }
+
+  /* ================= 弹层 ================= */
+  function sheet(html, center) {
+    var root = $('#modal');
+    root.className = 'overlay' + (center ? ' center' : '');
+    root.innerHTML = '<div class="sheet" role="dialog">' + html + '</div>';
+    root.style.display = 'flex';
+    root.onclick = function (e) { if (e.target === root) closeSheet(); };
+  }
+  function closeSheet() {
+    var root = $('#modal');
+    root.style.display = 'none';
+    root.innerHTML = '';
+  }
+
+  function toast(t) {
+    var d = document.createElement('div');
+    d.className = 'toast';
+    d.textContent = t;
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 2600);
+  }
+
+  /* ---- 待办弹层 ---- */
+  function openTodo(idx) {
+    var t = S.todos[idx];
+    if (!t) return;
+    var d = TODO_BY_ID[t.id];
+    var html = '<h3>' + d.title + '<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="lead">' + dateStr() + ' · ' + d.tag + '</div><p>' + d.body + '</p><div class="opts">';
+    d.opts.forEach(function (o, i) {
+      html += '<button class="opt" data-cmd="todoPick" data-a="' + idx + '" data-b="' + i + '"><b>' + o.label + '</b><em>' + o.note + '</em></button>';
+    });
+    html += '</div>';
+    sheet(html);
+  }
+
+  function pickTodo(idx, oi) {
+    var t = S.todos[idx];
+    if (!t) { closeSheet(); return; }
+    var d = TODO_BY_ID[t.id];
+    var opt = d.opts[oi];
+    var before = snap();
+    var r = opt.run();
+    S.todos.splice(idx, 1);
+    S.flags.owe = S.flags.owe || 0;
+    commit();
+    sheet('<h3>' + d.title + '<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="lead">处置已毕</div>' +
+      '<div class="result">' + r.text + deltaText(before) + '</div>' +
+      '<button class="btn" style="width:100%" data-cmd="close">知道了</button>');
+  }
+
+  /* ---- 人物弹层 ---- */
+  function openOfficer(id) {
+    var o = officer(id);
+    if (!o) return;
+    var ft = o.ft === 'core' ? 'core' : (o.ft === 'hs' ? 'hs' : (o.ft === 'local' ? 'local' : 'civ'));
+    var h = '<h3>人物履历<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="person">' +
+      '<div class="portrait">' + portrait(o) + '<div class="cap">' + o.coat + '</div></div>' +
+      '<div class="pinfo">' +
+      '<div class="pname"><b>' + o.name + '</b><span class="tag ' + ft + '">' + o.faction + '</span>' +
+      '<span class="st">' + (o.post === 'fuli' ? '听用' : '在任') + '</span></div>' +
+      '<div class="line">现任军职：<b>' + POSTS[o.post].n + '</b></div>' +
+      '<div class="line">现着军装：<b>' + o.coat + '</b></div>' +
+      '<div class="line">年齿：' + o.age + '　军衔：' + GRADE[o.gd] + '</div>' +
+      '<div class="note">' + o.note + '</div>' +
+      '</div></div>' +
+      '<div class="stats2">' +
+      '<div class="s">' + bar('对你忠诚度', o.loy, 100, 'moral') + '</div>' +
+      '<div class="s">' + bar('带兵与军事才能', o.skill, 100, 'train') + '</div>' +
+      '</div>' +
+      '<div class="hr"></div>' +
+      '<div class="sechead" style="margin-top:0"><h2 style="font-size:13px">历任履职 · 战功考评</h2>' +
+      '<span class="right" style="margin-left:auto;font-size:11px;color:#8a8172">累计战功 ' + o.merit + '</span></div>' +
+      '<table class="hist"><tr><th>年月</th><th>事由</th></tr>' +
+      o.hist.map(function (x) {
+        var m = x.match(/^(\d{4}年\d{1,2}月)\s*(.*)$/);
+        return m ? '<tr><td class="d">' + m[1] + '</td><td>' + m[2] + '</td></tr>' : '<tr><td class="d">—</td><td>' + x + '</td></tr>';
+      }).join('') + '</table>' +
+      '<div class="hr"></div>' +
+      '<div class="sechead" style="margin-top:0"><h2 style="font-size:13px">授任 · 调职</h2></div>' +
+      '<div class="opts">';
+    POST_ORDER.forEach(function (p) {
+      var holder = postHolder(p);
+      var cur = holder && holder.id === o.id;
+      h += '<button class="opt" data-cmd="appoint" data-a="' + p + '" data-b="' + o.id + '"' + (cur ? ' disabled style="opacity:.5"' : '') + '>' +
+        '<b>' + POSTS[p].n + (cur ? ' · 现任' : '') + '</b><em>' + POSTS[p].note +
+        (holder && !cur ? '　（现由 ' + holder.name + ' 担任）' : '') + '</em></button>';
+    });
+    h += '</div><div style="display:flex;gap:8px;margin-top:10px">' +
+      '<button class="btn sm" data-cmd="promote" data-arg="' + o.id + '"' + (o.gd >= GRADE.length - 1 ? ' disabled' : '') + '>提拔军衔 · 20 元</button>' +
+      '<button class="btn sm ghost" data-cmd="close">退出</button></div>';
+    sheet(h);
+  }
+
+  function appointPost(post, oid) {
+    if (S.ap < 1) { toast('行动力不足'); return; }
+    var o = officer(oid);
+    if (!o) return;
+    var old = postHolder(post);
+    if (old && old.id === o.id) { closeSheet(); return; }
+    if (old) {
+      old.post = 'fuli';
+      old.loy = clamp(old.loy - 5, 0, 100);
+      log(old.name + ' 被撤去' + POSTS[post].n + '，调回听用。');
+    }
+    var prevPost = o.post;
+    o.post = post;
+    o.loy = clamp(o.loy + 3, 0, 100);
+    o.hist.unshift(S.y + '年' + S.m + '月 授' + POSTS[post].n + '。');
+    if (prevPost !== 'fuli') log(o.name + ' 由' + POSTS[prevPost].n + '改任' + POSTS[post].n + '。', true); else log(o.name + ' 授' + POSTS[post].n + '。', true);
+    S.ap -= 1;
+    commit();
+    toast(o.name + ' 已授 ' + POSTS[post].n);
+    openOfficer(oid);
+    render();
+  }
+
+  function openPosts() {
+    var h = '<h3>安插心腹 · 调换关键要职<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="lead">军需管钱，军械管枪，文书管账，警卫管命。非心腹在岗，早晚出事。</div><div class="opts">';
+    POST_ORDER.forEach(function (p) {
+      var holder = postHolder(p);
+      h += '<button class="opt" data-cmd="pickPost" data-arg="' + p + '"><b>' + POSTS[p].n + '</b>' +
+        '<em>' + POSTS[p].note + '　现任：' + (holder ? holder.name + '（忠诚 ' + holder.loy + '）' : '空缺') + '</em></button>';
+    });
+    h += '</div>';
+    sheet(h);
+  }
+
+  function openPickOfficer(post) {
+    var h = '<h3>' + POSTS[post].n + '<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="lead">择一人授任 · 耗行动力 1</div><div class="card roster">';
+    S.officers.forEach(function (o) {
+      var cur = o.post === post;
+      h += '<button class="row" data-cmd="appoint" data-a="' + post + '" data-b="' + o.id + '"' + (cur ? ' disabled style="opacity:.45"' : '') + '>' +
+        '<span class="av">' + o.name.charAt(0) + '</span><span class="nm"><b>' + o.name + (cur ? ' · 现任' : '') + '</b>' +
+        '<span>忠诚 ' + o.loy + ' · 才能 ' + o.skill + ' · ' + POSTS[o.post].n + '</span></span></button>';
+    });
+    h += '</div>';
+    sheet(h);
+  }
+
+  /* ---- 晋升 ---- */
+  function promoteOfficer(oid) {
+    var o = officer(oid);
+    if (!o || o.gd >= GRADE.length - 1) return;
+    if (S.silver < 20) { toast('银元不足'); return; }
+    S.silver -= 20;
+    o.gd += 1;
+    o.loy = clamp(o.loy + 6, 0, 100);
+    o.skill = clamp(o.skill + 2, 0, 100);
+    o.hist.unshift(S.y + '年' + S.m + '月 以功升' + GRADE[o.gd] + '。');
+    log(o.name + ' 升' + GRADE[o.gd] + '，营里传开了。', false);
+    commit();
+    openOfficer(oid);
+  }
+
+  /* ================= 战事逻辑 ================= */
+  function battleStrength() {
+    var cmd = bestCommander();
+    return S.troops * (0.5 + S.train / 160) * (0.55 + S.morale / 150) * (1 + cmd / 300);
+  }
+
+  function resolveBattle(kind) {
+    var b = BATTLE_BY_KEY[S.battle];
+    if (!b) return;
+    var before = snap();
+    S.stats.battles += 1;
+    var my = battleStrength();
+    var en = b.est;
+    var text = '', win = false, cas = 0, merit = 0, extra = [];
+    if (kind === 'avoid') {
+      S.trust = clamp(S.trust - 8, 0, 100);
+      S.fame = clamp(S.fame - 6, 0, 100);
+      S.officers.forEach(function (o) { o.loy = clamp(o.loy - 4, 0, 100); });
+      cas = Math.round(S.troops * 0.01);
+      S.troops -= cas;
+      text = '你称病未出，把这点本钱藏在后方。团部的通报里没有你的名字，可上峰心里记下了一笔。';
+      log(b.name + '：你称病避战，未发一枪。', true);
+    } else if (kind === 'hold') {
+      var holdMy = my * 1.22, holdEn = en * 0.94;
+      win = holdMy >= holdEn * (0.9 + Math.random() * 0.25);
+      cas = Math.round(S.troops * (win ? 0.05 : 0.09));
+      S.troops -= cas;
+      merit = win ? ri(12, 18) : ri(5, 9);
+      S.morale = clamp(S.morale + (win ? 2 : -4), 0, 100);
+      S.trust = clamp(S.trust + (win ? 1 : -3), 0, 100);
+      S.fame = clamp(S.fame + 1, 0, 100);
+      S.merit += merit;
+      text = win ? '你据守阵地整日，打退两次冲锋。阵地未失，可战报上只一句「本部固守无失」。' :
+        '敌人压过掩体，你带着人退到第二道壕沟。阵地丢了一半，好在人还成建制。';
+      log(b.name + '：' + (win ? '固守阵地，未失。' : '力战不支，退守二线。'), !win);
+    } else {
+      var mult = kind === 'assault' ? 1.06 : 0.93;
+      var emult = kind === 'assault' ? 1.02 : 0.88;
+      win = my * mult >= en * emult * (0.85 + Math.random() * 0.3);
+      cas = Math.round(S.troops * (kind === 'assault' ? (win ? 0.17 : 0.27) : (win ? 0.09 : 0.17)));
+      S.troops = Math.max(10, S.troops - cas);
+      if (win) {
+        merit = kind === 'assault' ? ri(38, 52) : ri(26, 38);
+        S.merit += merit; S.fame = clamp(S.fame + 4, 0, 100); S.trust = clamp(S.trust + 4, 0, 100);
+        S.morale = clamp(S.morale + 5, 0, 100);
+        S.stats.wins += 1;
+        text = (kind === 'assault' ? '你带着人从正面压上去，刺刀见红。' : '你绕到侧翼，一顿排枪把敌人打了个措手不及。') +
+          ' 这一仗打完，连里多了 ' + merit + ' 点战功，也少了 ' + cas + ' 个弟兄。';
+        log(b.name + '：我军得胜，本部伤亡 ' + cas + ' 人，记功。', true);
+      } else {
+        merit = ri(8, 14);
+        S.merit += merit;
+        S.fame = clamp(S.fame - 3, 0, 100); S.trust = clamp(S.trust - 5, 0, 100);
+        S.morale = clamp(S.morale - 8, 0, 100);
+        text = '敌人的机枪压得抬不起头，你带着残部退下来。清点时少了 ' + cas + ' 人，枪也丢了几支。';
+        log(b.name + '：进攻受挫，伤亡 ' + cas + ' 人。', true);
+      }
+    }
+    // 指挥官战功
+    var cmd = postHolder('paidui') || postHolder('fuguan');
+    if (cmd) {
+      cmd.merit += Math.round(merit * 0.8);
+      cmd.loy = clamp(cmd.loy + (win ? 4 : 1), 0, 100);
+      cmd.hist.unshift(S.y + '年' + S.m + '月 参与' + b.name + '，' + (win ? '有功' : '苦战') + '。');
+    }
+    S.doneBattles.push(S.battle);
+    S.battle = null;
+    S.flags.owe = 0;
+    commit();
+    sheet('<h3>' + b.name + '<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="lead">' + (kind === 'avoid' ? '未战' : win ? '战报 · 胜' : '战报 · 未克') + ' · ' + dateStr() + '</div>' +
+      '<div class="result">' + text + deltaText(before) + '</div>' +
+      '<button class="btn" style="width:100%" data-cmd="close">合上战报</button>', true);
+  }
+
+  var BATTLE_BY_KEY = {};
+  BATTLES.forEach(function (b) { BATTLE_BY_KEY[b.key] = b; });
+
+  /* ================= 月末结算 ================= */
+  function endMonth() {
+    if (S.battle) { toast('战事未决，先处置战役'); go('zhanshi'); render(); return; }
+    if (S.todos.length) {
+      sheet('<h3>仍有 ' + S.todos.length + ' 条待办未处置<button class="x" data-cmd="close">✕</button></h3>' +
+        '<p>月底点卯，未处置的待办会记为「因循」，声望与士气俱损。</p>' +
+        '<div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-cmd="confirmEnd">仍旧结束本月</button>' +
+        '<button class="btn ghost" style="flex:1" data-cmd="close">回去处置</button></div>');
+      return;
+    }
+    doEndMonth();
+  }
+
+  function doEndMonth() {
+    var pend = S.todos.length;
+    if (pend) {
+      S.fame = clamp(S.fame - 2 * pend, 0, 100);
+      S.morale = clamp(S.morale - 3 * pend, 0, 100);
+      S.officers.forEach(function (o) { o.loy = clamp(o.loy - 1, 0, 100); });
+      log('月底点卯，' + pend + ' 条待办因循未办，上峰皱眉。', true);
+    }
+    S.todos = [];
+
+    // 收支
+    var r = rankObj();
+    var junxu = postHolder('junxu');
+    var junxie = postHolder('junxie');
+    var jingwei = postHolder('jingwei');
+    var wenshu = postHolder('wenshu');
+    var income = r.pay + (junxu ? Math.round(junxu.skill / 4) : 0) + Math.round(S.fame * 0.3) + (S.flags.backpay || 0);
+    S.flags.backpay = 0;
+    var grainUse = Math.round(S.troops * 0.09);
+    var pay = Math.round(S.troops * 0.12);
+    var home = 12 + 6;
+    var expense = pay + home;
+    S.silver += income - expense;
+    S.grain -= grainUse;
+    S.flags.grainUse = grainUse;
+
+    var notes = [];
+    notes.push('本月得款 ' + income + ' 元，支军饷 ' + pay + ' 元、家用 ' + home + ' 元。');
+
+    if (S.grain < 0) {
+      S.grain = 0;
+      S.morale = clamp(S.morale - 8, 0, 100);
+      notes.push('粮秣告罄，士兵每日两稀一干，营中怨声渐起。');
+      log('粮秣断了，兵们开始拿米汤当饭。', true);
+    } else {
+      notes.push('耗粮 ' + grainUse + ' 石。');
+    }
+
+    if (S.silver < 0) {
+      S.silver = 0;
+      S.flags.owe = (S.flags.owe || 0) + 1;
+      S.morale = clamp(S.morale - 5, 0, 100);
+      notes.push('款项不敷，军饷又欠一月。');
+      if (!S.todos.some(function (t) { return t.id === 'qianxiang'; }) && S.flags.owe >= 1) addTodo('qianxiang');
+    }
+
+    // 月俸与贪墨
+    if (junxu && junxu.loy < 60 && Math.random() < 0.45) {
+      var st = ri(10, 28);
+      S.silver -= st;
+      junxu.loy = clamp(junxu.loy - 3, 0, 100);
+      notes.push(junxu.name + ' 在报销上做了手脚，账上短 ' + st + ' 元。');
+      log('军需账目不清，短了 ' + st + ' 元。', true);
+    }
+    if (junxie && junxie.loy < 60 && Math.random() < 0.4) {
+      S.train = clamp(S.train - 3, 0, 100);
+      notes.push(junxie.name + ' 私卖了一批旧枪，库中装备少了。');
+    }
+    if (junxie && junxie.loy >= 60) S.train = clamp(S.train + 1, 0, 100);
+    if (wenshu) S.trust = clamp(S.trust + 1, 0, 100);
+    if (jingwei) S.morale = clamp(S.morale + 1, 0, 100);
+
+    // 自然衰减
+    S.morale = clamp(S.morale - 2, 0, 100);
+    S.train = clamp(S.train - 1, 0, 100);
+    S.fame = clamp(S.fame - 1, 0, 100);
+    S.trust = clamp(S.trust - 1, 0, 100);
+    if (S.silver > 40 && S.troops < r.cap) S.troops = Math.min(r.cap, S.troops + ri(2, 5));
+    S.officers.forEach(function (o) {
+      if (o.loy >= 85) o.loy = clamp(o.loy + 1, 0, 100);
+      else if (o.loy < 45) o.loy = clamp(o.loy - 1, 0, 100);
+    });
+
+    // 家人
+    S.rel.mother.hp = clamp(S.rel.mother.hp - (Math.random() < 0.5 ? 1 : 0), 0, 100);
+    if (S.rel.mother.hp < 25 && !S.todos.some(function (t) { return t.id === 'jiaxin'; })) addTodo('jiaxin');
+
+    // 时间
+    S.m += 1;
+    if (S.m > 12) { S.m = 1; S.y += 1; }
+    S.stats.months += 1;
+    S.ap = apMax();
+
+    // 战事排期
+    var nb = BATTLES.filter(function (b) { return b.y === S.y && b.m === S.m && S.doneBattles.indexOf(b.key) < 0; })[0];
+    if (nb) {
+      S.battle = nb.key;
+      log('军情：本部奉命参加' + nb.name + '。', true);
+    }
+
+    // 新待办
+    rollTodos(ri(2, 3));
+
+    // 晋升
+    var next = RANKS[S.rank + 1];
+    if (next && S.merit >= next.need[0] && S.trust >= next.need[1] && S.fame >= next.need[2]) {
+      S.rank += 1;
+      S.fame = clamp(S.fame + 3, 0, 100);
+      S.trust = clamp(S.trust + 2, 0, 100);
+      log('上峰转来委任状：着升' + RANKS[S.rank].t + '。', true);
+      notes.push('委任状到了：' + RANKS[S.rank].t + '。');
+    }
+
+    S.flags.lastFin = { income: income, pay: pay, home: home, grain: grainUse };
+    log('民国' + gz() + '年' + S.m + '月。' + notes.join(''));
+    saveLocal();
+
+    // 结局判定
+    if (S.y === 1928 && S.m > 6) { S.y = 1928; S.m = 6; S.over = makeEnding(); saveLocal(); render(); return; }
+
+    render();
+    openMonthSheet(notes);
+  }
+
+  function finRow(k, v, cls) {
+    return '<div class="fr"><span>' + k + '</span><b class="' + cls + '">' + v + '</b></div>';
+  }
+  function openMonthSheet(notes) {
+    sheet('<h3>民国' + gz() + '年' + S.m + '月<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="lead">本月军需与人事</div>' +
+      '<div class="fin">' + finRow('得款', '+' + (S.flags.lastFin ? S.flags.lastFin.income : 0) + ' 元', 'up') +
+      finRow('军饷', '-' + (S.flags.lastFin ? S.flags.lastFin.pay : 0) + ' 元', 'down') +
+      finRow('家用', '-' + (S.flags.lastFin ? S.flags.lastFin.home : 0) + ' 元', 'down') +
+      finRow('结存', Math.round(S.silver) + ' 元', '') +
+      finRow('耗粮', (S.flags.lastFin ? S.flags.lastFin.grain : 0) + ' 石 · 余 ' + Math.round(S.grain) + ' 石', '') +
+      '</div>' +
+      '<div class="result" style="font-size:12.5px">' + notes.join('<br>') + '</div>' +
+      '<button class="btn" style="width:100%" data-cmd="close">阅</button>');
+  }
+
+  /* ================= 结局 ================= */
+  function makeEnding() {
+    var r = RANKS[S.rank];
+    var loy = avgLoy();
+    var score = S.rank * 110 + S.merit + S.fame * 2 + Math.round(S.troops / 4) + loy + S.stats.wins * 35 + Math.round(S.trust / 2);
+    var grade = score >= 980 ? '甲' : score >= 580 ? '乙' : '丙';
+    var title = '北伐既终';
+    var text = '';
+    if (S.rank >= 6) {
+      text = '民国十七年六月，北伐告成，国民政府名义上统一全国。你已是' + r.t + '，麾下人马逾千。' +
+        '裁军之议已起，你的番号在裁撤名单上排得不前不后——接下来是留兵、还是让兵，全看你自己的算盘。';
+      title = '独当一面';
+    } else if (S.rank >= 3) {
+      text = '民国十七年六月，北伐告成。你以' + r.t + '身份随军入城，街上是欢迎的旗子和标语。' +
+        '营长调升，空出来的位置，团里有人提起你的名字，也有人说你「资历还浅」。';
+      title = '差一步';
+    } else {
+      text = '民国十七年六月，北伐告成。你还是' + r.t + '，三年里升得不算快，可你带出来的人还活着，枪也还在手里。' +
+        '这年月，活着就是本事，只是这本事换不来官位。';
+      title = '三年一梦';
+    }
+    if (loy < 55) text += ' 部属的忠诚已经薄如纸——你清楚，下一次打仗，未必有人跟着你冲。';
+    if (S.fame >= 55) text += ' 你在报上、在商会、在同僚嘴里，都算个名字了。';
+    if (S.motherDead) text += '';
+    return { title: title, grade: grade, rank: r.t, text: text, score: score };
+  }
+
+  /* ================= 家宅 ================= */
+  function homeAct(k) {
+    if (S.ap < 1) { toast('行动力已尽'); return; }
+    var before = snap(), text = '';
+    if (k === 'mother') {
+      if (S.silver < 10) { toast('银元不足'); return; }
+      S.silver -= 10; S.ap -= 1;
+      S.rel.mother.hp = clamp(S.rel.mother.hp + ri(8, 14), 0, 100);
+      S.morale = clamp(S.morale + 2, 0, 100);
+      text = '你请了城里的西医来瞧，药是苦的，母亲喝的时候皱着眉，却还是喝完了。她说：「别为我花这些钱。」';
+    } else if (k === 'wife') {
+      S.ap -= 1;
+      S.rel.wife.love = clamp(S.rel.wife.love + ri(6, 10), 0, 100);
+      S.morale = clamp(S.morale + 3, 0, 100);
+      text = '信写得很长，说到营里的伙食、说到城里的雨、说到将来。写到最后，你还是把那句「我想你」划掉了。';
+    } else {
+      if (S.silver < 35) { toast('银元不足'); return; }
+      S.silver -= 35; S.ap -= 1;
+      S.rel.brother.study = clamp(S.rel.brother.study + ri(10, 16), 0, 100);
+      S.fame = clamp(S.fame + 1, 0, 100);
+      text = '你把三十五元汇去上海，附言只一句：「好好读书，别学哥哥拿枪。」';
+    }
+    log(text.slice(0, 40));
+    commit();
+    sheet('<h3>家宅<button class="x" data-cmd="close">✕</button></h3><div class="lead">' + dateStr() + '</div>' +
+      '<div class="result">' + text + deltaText(before) + '</div>' +
+      '<button class="btn" style="width:100%" data-cmd="close">合上</button>');
+  }
+
+  /* ================= 渲染主流程 ================= */
+  function render() {
+    if (!S) return;
+    $('#hdr').innerHTML = renderHeader();
+    var v = S.over ? viewEnding() :
+      S.view === 'bianzhi' ? viewBianzhi() :
+      S.view === 'zhanshi' ? viewZhanshi() :
+      S.view === 'jiazhai' ? viewJiazhai() :
+      S.view === 'more' ? viewMore() : viewShuai();
+    $('#main').innerHTML = v;
+    var btns = document.querySelectorAll('nav button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = btns[i].getAttribute('data-tab') === S.view && !S.over ? 'on' : '';
+    }
+    window.scrollTo(0, 0);
+  }
+
+  var NAV = [
+    { k: 'shuai', t: '帅帐', s: '本案', icon: '<path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6z"/><path d="M12 8v5"/><path d="M9.5 10.5h5"/>' },
+    { k: 'bianzhi', t: '编制', s: '序列', icon: '<path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/>' },
+    { k: 'zhanshi', t: '战事', s: '战役', icon: '<path d="M4 20l7-7"/><path d="M13 4l7 7-3 3-7-7z"/><path d="M4 4l16 16" opacity=".25"/>' },
+    { k: 'jiazhai', t: '家宅', s: '眷属', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>' },
+    { k: 'more', t: '更多', s: '全部', icon: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>' }
+  ];
+
+  function renderNav() {
+    var h = '';
+    NAV.forEach(function (n) {
+      h += '<button data-tab="' + n.k + '" data-cmd="go" data-arg="' + n.k + '" class="' + (S && S.view === n.k && !S.over ? 'on' : '') + '">' +
+        '<svg viewBox="0 0 24 24">' + n.icon + '</svg><b>' + n.t + '</b><i>' + n.s + '</i></button>';
+    });
+    $('#nav').innerHTML = h;
+  }
+
+  function go(k) {
+    if (S.over) return;
+    S.view = k;
+    saveLocal();
+    render();
+  }
+
+  /* ================= 交互 ================= */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-cmd]');
+    if (!el) return;
+    var cmd = el.getAttribute('data-cmd');
+    var a = el.getAttribute('data-arg');
+    var b = el.getAttribute('data-b');
+    switch (cmd) {
+      case 'go': go(el.getAttribute('data-arg') || a); break;
+      case 'act': doAction(a); break;
+      case 'todos': openTodoList(); break;
+      case 'todo': openTodo(parseInt(a, 10)); break;
+      case 'todoInfo': openTodo(parseInt(a, 10)); break;
+      case 'todoPick': pickTodo(parseInt(el.getAttribute('data-a'), 10), parseInt(el.getAttribute('data-b'), 10)); break;
+      case 'officer': openOfficer(a); break;
+      case 'appoint': appointPost(el.getAttribute('data-a'), el.getAttribute('data-b')); break;
+      case 'pickPost': openPickOfficer(a); break;
+      case 'promote': promoteOfficer(a); break;
+      case 'battle': resolveBattle(a); break;
+      case 'endmonth': endMonth(); break;
+      case 'confirmEnd': closeSheet(); doEndMonth(); break;
+      case 'home': homeAct(a); break;
+      case 'sub': var p = a.split(':'); S.sub[p[0]] = p[1]; render(); break;
+      case 'save': saveLocal(); toast('已存档'); break;
+      case 'load': if (loadLocal()) { closeSheet(); render(); toast('读档成功'); } else toast('暂无存档'); break;
+      case 'reset': confirmReset(); break;
+      case 'doReset': closeSheet(); S = fresh(); log('到任第三日，营中尚无大事。'); saveLocal(); render(); toast('新局开始'); break;
+      case 'endingLog': openLogSheet(); break;
+      case 'close': closeSheet(); break;
+      default: break;
+    }
+  });
+
+  function openTodoList() {
+    if (!S.todos.length) { toast('本月无待办'); return; }
+    var h = '<h3>待办清单<button class="x" data-cmd="close">✕</button></h3><div class="lead">' + dateStr() + ' · 共 ' + S.todos.length + ' 条</div>';
+    S.todos.forEach(function (t, i) {
+      var d = TODO_BY_ID[t.id];
+      h += '<div class="todo"><div class="th"><b>' + d.title + '</b><span class="tag">' + d.tag + '</span>' +
+        '<span class="due">须在本月交代</span></div>' +
+        '<p>' + d.body + '</p><div class="go"><button class="btn sm" data-cmd="todo" data-arg="' + i + '">处置</button></div></div>';
+    });
+    sheet(h);
+  }
+
+  function openLogSheet() {
+    var h = '<h3>历年日录<button class="x" data-cmd="close">✕</button></h3><div class="lead">' + S.log.length + ' 条</div><div class="log">';
+    S.log.forEach(function (l) {
+      h += '<div class="row' + (l.hot ? ' hot' : '') + '"><span class="d">' + l.d + '</span><span class="t">' + l.t + '</span></div>';
+    });
+    sheet(h + '</div>');
+  }
+
+  function confirmReset() {
+    sheet('<h3>重开一局<button class="x" data-cmd="close">✕</button></h3>' +
+      '<p>现有进度将被弃置，回到民国十五年二月。</p>' +
+      '<div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-cmd="doReset">确定重开</button>' +
+      '<button class="btn ghost" style="flex:1" data-cmd="close">再想想</button></div>');
+  }
+
+  /* ================= 启动 ================= */
+  function boot() {
+    if (!loadLocal()) {
+      S = fresh();
+      log('民国十五年二月，你随着长官的专列到了城下。营盘里土黄的军装在暮色里连成一片。');
+      log('你被授见习副官兼任排附，管第一排这一百来号人。');
+      saveLocal();
+    }
+    renderNav();
+    render();
+    applyDemoQuery();
+  }
+
+  // 预览/截图用：通过 URL 参数直达某个状态（不影响正常开局）
+  function applyDemoQuery() {
+    var q = {}, src = ((window.location && window.location.search) || '').replace(/^\?/, '');
+    if (!src) return;
+    src.split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
+      var v = decodeURIComponent(i < 0 ? '' : kv.slice(i + 1));
+      q[k] = v;
+    });
+    if (q.fresh) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} S = fresh(); }
+    S._demo = true;
+    if (q.month) {
+      var n = parseInt(q.month, 10);
+      for (var i = 0; i < n && !S.over; i++) {
+        S.todos = [];
+        if (S.battle) S.battle = null;
+        doEndMonth();
+        closeSheet();
+      }
+    }
+    if (q.battle) { S.battle = 'longtan'; go('zhanshi'); }
+    if (q.view) go(q.view);
+    if (q.officer) openOfficer(q.officer);
+    if (q.todos) openTodoList();
+    if (q.end) { S.over = makeEnding(); render(); }
+    if (q.fresh) { renderNav(); render(); }
+    if (q.sheet === 'posts') openPosts();
+    if (q.sheet === 'assign') openPickOfficer('junxu');
+  }
+
+  // 出错可见：万一脚本有异常，页面上直接显示
+  window.addEventListener('error', function (ev) {
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:#7a1a1a;color:#fff;padding:8px 12px;font:12px monospace';
+    box.textContent = 'ERR: ' + ev.message + ' @' + ev.filename + ':' + ev.lineno;
+    document.body.appendChild(box);
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  // 调试/自动化钩子（不影响正常玩法）
+  window.__MGFT = {
+    get state() { return S; },
+    reset: function () { S = fresh(); saveLocal(); render(); return S; },
+    doAction: doAction, endMonth: endMonth, doEndMonth: doEndMonth,
+    pickTodo: pickTodo, openTodo: openTodo, addTodo: addTodo, rollTodos: rollTodos,
+    resolveBattle: resolveBattle, appointPost: appointPost, promoteOfficer: promoteOfficer,
+    homeAct: homeAct, go: go, render: render, makeEnding: makeEnding,
+    TODO_DEFS: TODO_DEFS, BATTLES: BATTLES, RANKS: RANKS, POSTS: POSTS,
+    closeSheet: closeSheet, saveLocal: saveLocal, loadLocal: loadLocal,
+    hasSave: hasSave, avgLoy: avgLoy, battleStrength: battleStrength
+  };
+})();
+
+</script>
+</body>
+</html>
