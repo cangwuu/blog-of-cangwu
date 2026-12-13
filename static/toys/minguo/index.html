@@ -551,6 +551,71 @@ nav button.on b{animation:rise .3s ease}
   *,*:before,*:after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important}
 }
 
+
+/* ===== 开场：起名 + 难度 + 声明 ===== */
+body.intro-mode .metarow{display:none}
+body.intro-mode .hdr-unit{display:none}
+body.intro-mode #nav{display:none}
+body.intro-mode main{padding:6px 0 40px}
+.intro{max-width:560px;margin:0 auto;padding:0 18px}
+.intro .itop{text-align:center;padding:14px 0 6px}
+.intro .iseal{width:56px;height:56px;line-height:56px;margin:0 auto 12px;background:var(--deep);color:#f1ead9;
+  font-family:var(--kai);font-size:30px;border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.intro h1{font-family:var(--kai);font-size:34px;letter-spacing:6px;font-weight:500;margin:0 0 6px}
+.intro .isub{font-size:10.5px;letter-spacing:3px;color:var(--muted)}
+.intro .itag{margin-top:8px;font-size:12px;color:#7c7263;letter-spacing:1px}
+.isetup{margin-top:20px;border:1px solid var(--line);background:var(--card);padding:14px 16px 16px}
+.ilb{display:block;font-size:11.5px;letter-spacing:2px;color:#7c7263;margin:0 0 7px}
+.ilb + .irow{margin-bottom:16px}
+.irow{display:flex;gap:8px;align-items:center}
+.inp{flex:1;font-family:var(--kai);font-size:19px;letter-spacing:2px;color:var(--ink);
+  background:transparent;border:0;border-bottom:1px solid var(--line2);padding:4px 2px}
+.inp:focus{outline:none;border-bottom-color:var(--red)}
+.irand{font-size:11px;color:#7c7263;background:transparent;border:1px solid var(--line2);padding:4px 8px;cursor:pointer}
+.irand:hover{color:var(--red);border-color:var(--red)}
+.idiffs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.idiff{font-size:12.5px;font-family:var(--kai);letter-spacing:1px;color:#5c5344;background:transparent;
+  border:1px solid var(--line2);padding:7px 0;cursor:pointer;transition:background .15s,color .15s}
+.idiff:hover{border-color:#a89577}
+.idiff.on{background:var(--red);color:#f6ecdc;border-color:var(--red)}
+.idesc{margin-top:9px;font-size:11.5px;color:#8a8172;line-height:1.6;min-height:18px}
+.icustom{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+.icustom .crow{display:grid;grid-template-columns:42px 1fr 48px;gap:10px;align-items:center;margin-bottom:8px;font-size:11.5px;color:#7c7263}
+.icustom input[type=range]{width:100%;accent-color:var(--red);height:16px}
+.icustom b{text-align:right;font-family:var(--serif);font-size:13px;color:var(--ink);font-weight:400}
+.idis{margin-top:18px;padding:12px 14px;border-left:2px solid #a89577;background:#f1ead9;font-size:11.5px;color:#6d6455;line-height:1.75}
+.idis b{display:block;font-size:12px;color:#4a4438;letter-spacing:1px;margin-bottom:5px;font-weight:500}
+.idis p{margin:0 0 6px}
+.idis p:last-child{margin:0}
+.ibtn{width:100%;margin-top:16px;padding:13px 0;background:var(--red);color:#f7eddd;border:0;
+  font-family:var(--kai);font-size:16px;letter-spacing:3px;cursor:pointer;transition:filter .15s,transform .1s}
+.ibtn:hover{filter:brightness(1.08)}
+.ibtn:active{transform:translateY(1px)}
+.ifoot{margin-top:12px;text-align:center;font-size:10.5px;color:#9a9080;letter-spacing:1px}
+
+/* 姓名 + 难度标签（帅帐卡） */
+.myname{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+.myname b{font-family:var(--kai);font-size:17px;letter-spacing:2px;font-weight:500;color:var(--red)}
+.dtag{font-size:10px;letter-spacing:1px;color:#7c7263;border:1px solid var(--line2);padding:1px 5px}
+
+/* ===== 开场页：桌面双栏 ===== */
+@media (min-width:1000px){
+  .intro{max-width:1000px;display:grid;grid-template-columns:1fr 1fr;
+    grid-template-areas:"top setup" "dis dis" "btn foot";
+    column-gap:48px;row-gap:16px;align-items:start;padding-top:26px}
+  .intro .itop{grid-area:top;text-align:left;padding-top:34px}
+  .intro .itop .iseal{margin:0 0 16px;width:66px;height:66px;line-height:66px;font-size:34px}
+  .intro h1{font-size:46px;letter-spacing:10px;margin-bottom:10px}
+  .intro .isub{letter-spacing:4px}
+  .intro .itag{margin-top:14px;font-size:13px}
+  .intro .isetup{grid-area:setup;margin-top:0}
+  .intro .idis{grid-area:dis;margin-top:6px}
+  .intro .ibtn{grid-area:btn;margin-top:6px}
+  .intro .ifoot{grid-area:foot;text-align:left;margin-top:16px;align-self:end}
+}
+
+.ending .who{margin-top:8px;font-size:11.5px;color:#8a8172;letter-spacing:1px}
+
 </style>
 </head>
 <body>
@@ -626,6 +691,19 @@ nav button.on b{animation:rise .3s ease}
     { key: 'jinan', y: 1928, m: 5, name: '济南入城', enemy: '张宗昌部 · 溃兵', est: 158, desc: '奉鲁联军北溃，济南城外商埠已见日军旗号，前途未卜。' }
   ];
 
+  // 难度：本钱 / 军饷 / 敌势 / 每月待办条数 / 结算门槛
+  var DIFFS = {
+    easy:   { n: '简单', money: 1.40, income: 1.25, enemy: 0.78, task: 1, score: 0.85, d: '本钱足、敌势弱，先看一遍故事，再谈别的。' },
+    normal: { n: '普通', money: 1.00, income: 1.00, enemy: 1.00, task: 2, score: 1.00, d: '按设计数值走：一月三点，欠饷照样来。' },
+    medium: { n: '中等', money: 0.85, income: 0.95, enemy: 1.15, task: 2, score: 1.08, d: '军饷收紧，待办更杂，敌人的枪也更新一些。' },
+    hard:   { n: '难',   money: 0.72, income: 0.85, enemy: 1.40, task: 3, score: 1.18, d: '家底薄、敌势强，走错一步就掉队。' },
+    hell:   { n: '地狱', money: 0.52, income: 0.70, enemy: 1.75, task: 3, score: 1.32, d: '一百条枪，子弹不够。能把人带进民国十七年，就算本事。' },
+    custom: { n: '自定义', money: 1, income: 1, enemy: 1, task: 2, score: 1, d: '三根滑杆：本钱、军饷、敌势，自己定。' }
+  };
+  var DIFF_ORDER = ['easy', 'normal', 'medium', 'hard', 'hell', 'custom'];
+  var NAME_XING = '赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜';
+  var NAME_MING = ['得胜', '振邦', '守拙', '砚秋', '秉文', '长庚', '守正', '伯言', '子安', '慕远', '维桢', '载阳'];
+
   /* ================= 人物 ================= */
   function freshOfficers() {
     return [
@@ -675,11 +753,53 @@ nav button.on b{animation:rise .3s ease}
       rel: { mother: { hp: 58 }, wife: { love: 72 }, brother: { study: 10 } },
       todos: [{ id: 'shangtuan' }, { id: 'qianxiang' }], battle: null, doneBattles: [],
       log: [], flags: {}, over: null,
+      started: false, name: '', diff: 'normal', nameDraft: '',
+      moneyMul: 1, incomeMul: 1, enemyMul: 1, taskCount: 2, scoreMul: 1,
+      cust: { money: 1, income: 1, enemy: 1 },
       stats: { battles: 0, wins: 0, months: 0 }
     };
   }
 
   function apMax() { return 3 + (S.rank >= 4 ? 1 : 0); }
+  function escHtml(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function randName() { return pick(NAME_XING.split('')) + pick(NAME_MING); }
+  function diffLabel() { return (DIFFS[S.diff] || DIFFS.normal).n; }
+  function enemyEst(b) { return Math.round(b.est * (S.enemyMul || 1)); }
+
+  // 把难度落到开局数值上
+  function applyDiff(key, cust) {
+    if (key === 'custom') {
+      var c = cust || S.cust || {};
+      var cm = clamp(Math.round((c.money || 1) * 10) / 10, 0.5, 1.6);
+      var ci = clamp(Math.round((c.income || 1) * 10) / 10, 0.5, 1.6);
+      var ce = clamp(Math.round((c.enemy || 1) * 10) / 10, 0.6, 1.8);
+      S.cust = { money: cm, income: ci, enemy: ce };
+      S.diff = 'custom'; S.moneyMul = cm; S.incomeMul = ci; S.enemyMul = ce;
+      S.taskCount = 2; S.scoreMul = 1;
+    } else {
+      var d = DIFFS[key] || DIFFS.normal;
+      S.diff = key in DIFFS ? key : 'normal';
+      S.moneyMul = d.money; S.incomeMul = d.income; S.enemyMul = d.enemy;
+      S.taskCount = d.task; S.scoreMul = d.score;
+    }
+    var mm = S.moneyMul;
+    S.silver = Math.round(148 * mm);
+    S.grain = Math.round(96 * mm);
+    S.morale = clamp(Math.round(64 + (mm - 1) * 24), 20, 100);
+    S.train = clamp(Math.round(32 + (mm - 1) * 20), 10, 100);
+    S.trust = clamp(Math.round(42 + (mm - 1) * 30), 10, 100);
+  }
+
+  function startGame(name, diffKey, cust) {
+    S = fresh();
+    S.name = String(name || '').trim().slice(0, 6) || randName();
+    applyDiff(diffKey || 'normal', cust);
+    S.started = true;
+    log('民国十五年二月，你随着长官的专列到了城下。营盘里土黄的军装在暮色里连成一片。');
+    log(S.name + ' 被授见习副官兼任排附，管第一排这一百来号人。');
+    saveLocal();
+    return S;
+  }
   function rankObj() { return RANKS[S.rank]; }
   function dateStr() { return S.y + '.' + pad(S.m); }
   function gz() { return S.y - 1911; }
@@ -806,7 +926,9 @@ nav button.on b{animation:rise .3s ease}
     var h = '';
 
     h += '<div class="sec"><div class="card"><div class="self">' +
-      '<div class="cn"><div class="rank">' + r.t + '</div>' +
+      '<div class="cn"><div class="myname"><b>' + escHtml(S.name || '无名') + '</b>' +
+      '<span class="dtag">' + diffLabel() + '</span></div>' +
+      '<div class="rank">' + r.t + '</div>' +
       '<div class="unit">国民革命军第七十四军第五十八师第一七二团 · ' + r.unit + '</div>' +
       '<span class="faction">南京国民政府 · 中央系</span></div>' +
       '<div class="grade"><span class="g1">本官</span><b>' + myGrade() + '</b><span class="g2">廿五年式</span></div>' +
@@ -911,9 +1033,9 @@ nav button.on b{animation:rise .3s ease}
       h += '<div class="sec"><div class="battlebox"><h3>' + b.name + '</h3>' +
         '<div style="font-size:12px;color:#5a5347;line-height:1.65">' + b.desc + '</div>' +
         '<div class="vs"><span>我军 <b>' + Math.round(S.troops) + '</b> 兵 · 战力 <b>' + mine + '</b></span>' +
-        '<span>' + b.enemy + ' · 约 <b>' + b.est + '</b></span></div>' +
-        '<div class="duel"><span class="me" style="width:' + Math.round(mine / (mine + b.est) * 100) + '%"></span>' +
-        '<span class="en" style="width:' + Math.round(b.est / (mine + b.est) * 100) + '%"></span></div>' +
+        '<span>' + b.enemy + ' · 约 <b>' + enemyEst(b) + '</b></span></div>' +
+        '<div class="duel"><span class="me" style="width:' + Math.round(mine / (mine + enemyEst(b)) * 100) + '%"></span>' +
+        '<span class="en" style="width:' + Math.round(enemyEst(b) / (mine + enemyEst(b)) * 100) + '%"></span></div>' +
         '<div class="dueltip"><span>我</span><span>敌</span></div>' +
         '<div class="opts">' +
         '<button class="opt" data-cmd="battle" data-arg="assault"><span class="oh"><b>强攻</b><i class="rk hi">险</i></span><em>正面突入，战功最高，伤亡亦重</em></button>' +
@@ -967,6 +1089,7 @@ nav button.on b{animation:rise .3s ease}
     h += '<button class="row" data-cmd="load"><b>读档</b><span>' + (hasSave() ? '恢复上次进度' : '暂无存档') + '</span><span class="arrow">›</span></button>';
     h += '<button class="row" data-cmd="reset"><b>重开一局</b><span>弃此局，另起炉灶</span><span class="arrow">›</span></button>';
     h += '<button class="row" data-cmd="todos"><b>待办清单</b><span>本月 ' + S.todos.length + ' 条</span><span class="arrow">›</span></button>';
+    h += '<button class="row" data-cmd="disclaimer"><b>免责声明</b><span>虚构 · 不作史实依据</span><span class="arrow">›</span></button>';
     h += '</div></div>';
     h += '<div class="sec"><div class="sechead"><h2>玩法</h2></div><div class="card prose">' +
       '<p><b>行动力</b> 每月三点，处置案件、操练、应酬都要耗一点。用完即止，不可透支。</p>' +
@@ -975,6 +1098,11 @@ nav button.on b{animation:rise .3s ease}
       '<p><b>心腹</b> 军需、军械、文书、警卫四职皆要害。忠诚低者掌钱掌枪，迟早出事；忠诚高者安插上去，月月有进项。</p>' +
       '<p><b>战事</b> 北伐数战，强攻、侧击、固守、避战各有利弊。战功够了才谈得上编制与官阶。</p>' +
       '<p><b>结局</b> 民国十七年六月，北伐告一段落，届时结算你这三年的功名与实力。</p>' +
+      '</div></div>';
+    h += '<div class="sec"><div class="sechead"><h2>本局</h2><span class="sub">一个人 · 一局</span></div><div class="card list">' +
+      '<div class="row"><b>' + escHtml(S.name || '无名') + '</b><span>本官姓名</span><span class="arrow">·</span></div>' +
+      '<div class="row"><b>' + diffLabel() + '</b><span>难度（本钱 ' + (S.moneyMul || 1).toFixed(1) + '× · 军饷 ' + (S.incomeMul || 1).toFixed(1) + '× · 敌势 ' + (S.enemyMul || 1).toFixed(1) + '×）</span><span class="arrow"></span></div>' +
+      '<div class="row"><b>' + S.stats.months + ' 个月</b><span>已走</span><span class="arrow"></span></div>' +
       '</div></div>';
     h += '<div class="sec"><div class="card prose" style="font-size:11.5px;color:#8a8172">' +
       '<p>本作为架空民国文字策略原型。人物、番号、军装多有不合史实处，只取那个时代的气味：欠饷、派系、枪杆子与算盘珠子。</p>' +
@@ -990,6 +1118,7 @@ nav button.on b{animation:rise .3s ease}
       '<div class="big">' + e.title + '</div>' +
       '<div class="grade">' + e.grade + '</div>' +
       '<div class="ttl">考评</div>' +
+      '<div class="who">' + escHtml(S.name || '无名') + ' · ' + diffLabel() + ' · 走了 ' + S.stats.months + ' 个月</div>' +
       '<div class="txt">' + e.text + '</div>' +
       '<div class="tally">' +
       '<div><span>官阶</span><b>' + e.rank + '</b></div>' +
@@ -1546,7 +1675,7 @@ nav button.on b{animation:rise .3s ease}
     var before = snap();
     S.stats.battles += 1;
     var my = battleStrength();
-    var en = b.est;
+    var en = enemyEst(b);
     var text = '', win = false, cas = 0, merit = 0, extra = [];
     if (kind === 'avoid') {
       S.trust = clamp(S.trust - 8, 0, 100);
@@ -1641,7 +1770,8 @@ nav button.on b{animation:rise .3s ease}
     var junxie = postHolder('junxie');
     var jingwei = postHolder('jingwei');
     var wenshu = postHolder('wenshu');
-    var income = r.pay + (junxu ? Math.round(junxu.skill / 4) : 0) + Math.round(S.fame * 0.3) + (S.flags.backpay || 0);
+    var income0 = r.pay + (junxu ? Math.round(junxu.skill / 4) : 0) + Math.round(S.fame * 0.3) + (S.flags.backpay || 0);
+    var income = Math.max(12, Math.round(income0 * (S.incomeMul || 1)));
     S.flags.backpay = 0;
     var grainUse = Math.round(S.troops * 0.09);
     var pay = Math.round(S.troops * 0.12);
@@ -1716,7 +1846,7 @@ nav button.on b{animation:rise .3s ease}
     }
 
     // 新待办
-    rollTodos(ri(2, 3));
+    rollTodos(ri(S.taskCount || 2, (S.taskCount || 2) + 1));
 
     // 晋升
     var next = RANKS[S.rank + 1];
@@ -1761,7 +1891,8 @@ nav button.on b{animation:rise .3s ease}
     var r = RANKS[S.rank];
     var loy = avgLoy();
     var score = S.rank * 110 + S.merit + S.fame * 2 + Math.round(S.troops / 4) + loy + S.stats.wins * 35 + Math.round(S.trust / 2);
-    var grade = score >= 980 ? '甲' : score >= 580 ? '乙' : '丙';
+    var sm = S.scoreMul || 1;
+    var grade = score >= 980 * sm ? '甲' : score >= 580 * sm ? '乙' : '丙';
     var title = '北伐既终';
     var text = '';
     if (S.rank >= 6) {
@@ -1813,8 +1944,57 @@ nav button.on b{animation:rise .3s ease}
   }
 
   /* ================= 渲染主流程 ================= */
+  function viewIntro() {
+    var cur = S.diff || 'normal';
+    var d = DIFFS[cur] || DIFFS.normal;
+    var nm = S.nameDraft || S.name || '';
+    var h = '<div class="intro">' +
+      '<div class="itop"><div class="iseal">烽</div>' +
+      '<h1>民国烽途</h1><div class="isub">MINGUO FENGTU · 一九二六</div>' +
+      '<div class="itag">一个人，一百条枪，和三年时间</div></div>' +
+
+      '<div class="isetup">' +
+      '<label class="ilb">姓名</label>' +
+      '<div class="irow"><input id="iname" class="inp" maxlength="6" placeholder="' + randName() + '" value="' + escHtml(nm) + '">' +
+      '<button class="irand" data-cmd="randname">换一个</button></div>' +
+
+      '<label class="ilb">难度</label>' +
+      '<div class="idiffs">';
+    DIFF_ORDER.forEach(function (k) {
+      h += '<button class="idiff' + (k === cur ? ' on' : '') + '" data-cmd="diff" data-arg="' + k + '">' + DIFFS[k].n + '</button>';
+    });
+    h += '</div><div class="idesc">' + d.d + '</div>';
+
+    if (cur === 'custom') {
+      var c = S.cust || { money: 1, income: 1, enemy: 1 };
+      h += '<div class="icustom">' +
+        '<div class="crow"><span>本钱</span><input type="range" min="0.5" max="1.6" step="0.1" value="' + c.money + '" data-cust="money"><b>' + c.money.toFixed(1) + '×</b></div>' +
+        '<div class="crow"><span>军饷</span><input type="range" min="0.5" max="1.6" step="0.1" value="' + c.income + '" data-cust="income"><b>' + c.income.toFixed(1) + '×</b></div>' +
+        '<div class="crow"><span>敌势</span><input type="range" min="0.6" max="1.8" step="0.1" value="' + c.enemy + '" data-cust="enemy"><b>' + c.enemy.toFixed(1) + '×</b></div>' +
+        '</div>';
+    }
+
+    h += '</div>' +
+
+      '<div class="idis"><b>免责声明</b><p>本作是架空历史的文字养成小游戏。人物、番号、军装、战役均系虚构或改造，只为取那个时代的气味，不作史实依据，也不含任何现实立场。</p>' +
+      '<p>游戏进度只存在你自己的浏览器里（localStorage），不会上传。清除浏览器数据会一并清除进度。</p></div>' +
+
+      '<button class="ibtn" data-cmd="start">从民国十五年二月开始</button>' +
+      '<div class="ifoot">一九二六 — 一九二八 · 一个浏览器就能玩</div>' +
+      '</div>';
+    return h;
+  }
+
   function render() {
     if (!S) return;
+    if (document.body && document.body.classList) document.body.classList.toggle('intro-mode', !S.started);
+    if (!S.started) {
+      $('#hdr').innerHTML = renderHeader();
+      $('#main').innerHTML = viewIntro();
+      $('#main').className = 'single';
+      window.scrollTo(0, 0);
+      return;
+    }
     $('#hdr').innerHTML = renderHeader();
     var v = S.over ? viewEnding() :
       S.view === 'bianzhi' ? viewBianzhi() :
@@ -1838,7 +2018,8 @@ nav button.on b{animation:rise .3s ease}
   // 翻月时的一页纸：盖个日期章再揭开（测试环境里自动跳过）
   function monthVeil() {
     try {
-      if (!S || S._demo || typeof document === 'undefined' || !document.body) return;
+      if (!S || S._demo) return;
+      try { if (!document || !document.body) return; } catch (e) { return; }
       var v = document.createElement('div');
       if (!v || !v.classList || !v.style) return;
       v.className = 'monthveil';
@@ -1897,15 +2078,41 @@ nav button.on b{animation:rise .3s ease}
       case 'confirmEnd': closeSheet(); doEndMonth(); break;
       case 'home': homeAct(a); break;
       case 'sub': var p = a.split(':'); S.sub[p[0]] = p[1]; render(); break;
+      case 'start': startGame(S.nameDraft, S.diff, S.cust); renderNav(); render(); break;
+      case 'diff': S.nameDraft = draftName(); S.diff = el.getAttribute('data-arg'); render(); break;
+      case 'randname': S.nameDraft = randName(); render(); break;
       case 'save': saveLocal(); toast('已存档'); break;
       case 'load': if (loadLocal()) { closeSheet(); render(); toast('读档成功'); } else toast('暂无存档'); break;
       case 'reset': confirmReset(); break;
-      case 'doReset': closeSheet(); S = fresh(); log('到任第三日，营中尚无大事。'); saveLocal(); render(); toast('新局开始'); break;
+      case 'doReset': closeSheet(); S = fresh(); S.nameDraft = ''; renderNav(); render(); toast('另起一局'); break;
       case 'endingLog': openLogSheet(); break;
+      case 'disclaimer': openDisclaimer(); break;
       case 'close': closeSheet(); break;
       default: break;
     }
   });
+
+  function draftName() {
+    var el = document.getElementById('iname');
+    return el ? el.value : (S.nameDraft || '');
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'iname') { S.nameDraft = e.target.value; return; }
+    var k = e.target && e.target.getAttribute && e.target.getAttribute('data-cust');
+    if (!k || !S.cust) return;
+    S.cust[k] = parseFloat(e.target.value);
+    var lab = e.target.parentNode && e.target.parentNode.querySelector('b');
+    if (lab) lab.textContent = S.cust[k].toFixed(1) + '×';
+  });
+
+  function openDisclaimer() {
+    sheet('<h3>免责声明<button class="x" data-cmd="close">✕</button></h3>' +
+      '<div class="prose" style="font-size:12.5px">' +
+      '<p>本作是架空历史的文字养成小游戏。人物、番号、军装、战役均系虚构或改造，只为取那个时代的气味，不作史实依据，也不含任何现实立场。</p>' +
+      '<p>游戏进度只存在你自己的浏览器里（localStorage），不会上传。清除浏览器数据会一并清除进度。</p>' +
+      '<p>若你因本作对那段历史起了兴趣，请去读正经的史书。</p></div>' +
+      '<button class="btn" style="width:100%" data-cmd="close">知道了</button>');
+  }
 
   function openTodoList() {
     if (!S.todos.length) { toast('本月无待办'); return; }
@@ -1937,11 +2144,9 @@ nav button.on b{animation:rise .3s ease}
   /* ================= 启动 ================= */
   function boot() {
     if (!loadLocal()) {
-      S = fresh();
-      log('民国十五年二月，你随着长官的专列到了城下。营盘里土黄的军装在暮色里连成一片。');
-      log('你被授见习副官兼任排附，管第一排这一百来号人。');
-      saveLocal();
+      S = fresh(); // 停在开场页：起名、选难度
     }
+    if (S && S.started == null) S.started = true; // 旧存档直接续
     renderNav();
     render();
     applyDemoQuery();
@@ -1957,7 +2162,12 @@ nav button.on b{animation:rise .3s ease}
       var v = decodeURIComponent(i < 0 ? '' : kv.slice(i + 1));
       q[k] = v;
     });
-    if (q.fresh) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} S = fresh(); }
+    if (q.fresh) {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      S = fresh(); startGame('沈砚', q.diff || 'normal');
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    }
+    if (q.intro) { S = fresh(); S.diff = q.intro === '1' ? 'normal' : q.intro; }
     S._demo = true;
     if (q.month) {
       var n = parseInt(q.month, 10);
@@ -1973,7 +2183,7 @@ nav button.on b{animation:rise .3s ease}
     if (q.officer) openOfficer(q.officer);
     if (q.todos) openTodoList();
     if (q.end) { S.y = 1928; S.m = 6; S.over = makeEnding(); render(); }
-    if (q.fresh) { renderNav(); render(); }
+    if (q.fresh || q.intro) { renderNav(); render(); }
     if (q.sheet === 'posts') openPosts();
     if (q.sheet === 'assign') openPickOfficer('junxu');
   }
@@ -1992,7 +2202,8 @@ nav button.on b{animation:rise .3s ease}
   // 调试/自动化钩子（不影响正常玩法）
   window.__MGFT = {
     get state() { return S; },
-    reset: function () { S = fresh(); saveLocal(); render(); return S; },
+    reset: function (diff) { startGame('测试', diff || 'normal'); render(); return S; },
+    startGame: startGame, applyDiff: applyDiff, viewIntro: viewIntro,
     doAction: doAction, endMonth: endMonth, doEndMonth: doEndMonth,
     pickTodo: pickTodo, openTodo: openTodo, addTodo: addTodo, rollTodos: rollTodos,
     resolveBattle: resolveBattle, appointPost: appointPost, promoteOfficer: promoteOfficer,
