@@ -850,6 +850,7 @@ body.intro-mode main{padding:6px 0 40px}
       silver: 260, grain: 180, troops: 40, morale: 64, train: 32,
       trust: 42, fame: 8, merit: 0,
       fac: { zy: 52, gui: 20, yue: 14, xi: 14 }, side: 'zy',
+      rel: {}, contact: 0, path: null,
       rank: 0,
       officers: freshOfficers(),
       rel: { mother: { hp: 58 }, wife: { love: 72 }, brother: { study: 10 } },
@@ -1353,6 +1354,7 @@ body.intro-mode main{padding:6px 0 40px}
       '<p><b>心腹</b> 军需、军械、文书、警卫四职皆要害。忠诚低者掌钱掌枪，迟早出事；忠诚高者安插上去，月月有进项。</p>' +
       '<p><b>战事</b> 从武昌到江防，十八场仗按年出现。强攻、侧击、固守、避战各有利弊，战功够了才谈得上编制与官阶。</p>' +
       '<p><b>年代</b> 一九三一到一九四五，年代事件逐年压上门：九一八、长城、淞沪、台儿庄、长沙、远征、豫湘桂、受降。选哪条，都记在你的账上。</p>' +
+      '<p><b>抉择</b> 民国三十八年有三封信同时到桌上：死守、起义、南撤、解甲。走哪条，结局就换一副面孔。</p>' +
       '<p><b>结局</b> 民国三十八年，大局已定。去向按你的军阶、战功与选择定：留下的、交兵的、跑路的、起义的，各有各的下场。</p>' +
       '</div></div>';
     h += '<div class="sec"><div class="sechead"><h2>本局</h2><span class="sub">一个人 · 一局</span></div><div class="card list">' +
@@ -1547,6 +1549,33 @@ body.intro-mode main{padding:6px 0 40px}
   }
 
   /* ================= 待办 ================= */
+  var FAC_PEOPLE = [
+    { id: 'shaoyh', fac: 'zy', name: '邵元衡', post: '军政部次长', unit: '军政部军需署', age: 44,
+      note: '说话慢，句句都带数目字。他记性好，也记仇。',
+      uni: '#8d7a4e', uni2: '#6f5f3c', coat: '廿五年式 · 土黄' },
+    { id: 'lujc', fac: 'zy', name: '陆敬臣', post: '侍从室参谋', unit: '侍从室第二组', age: 36,
+      note: '委员长身边的人。你递上去的呈文，先过他的手。',
+      uni: '#4f5a4c', uni2: '#3c463a', coat: '中央军校 · 灰绿' },
+    { id: 'huangry', fac: 'gui', name: '黄若愚', post: '绥靖公署参谋长', unit: '第五战区绥靖公署参谋处', age: 46,
+      note: '算盘打得比枪快。桂军能撑到今天，一半是他的账。',
+      uni: '#6f6a4c', uni2: '#55513a', coat: '桂军 · 草黄' },
+    { id: 'weizb', fac: 'gui', name: '韦振邦', post: '桂军第二师师长', unit: '桂军第七军第十九师', age: 41,
+      note: '打出来的官，看不起坐办公室的，见你先问兵练得怎样。',
+      uni: '#5f6b4e', uni2: '#49523b', coat: '桂军 · 灰绿' },
+    { id: 'chenbh', fac: 'yue', name: '陈伯衡', post: '粤军元老', unit: '粤军第三军军部', age: 52,
+      note: '商会、赌税、烟馆，他都在里面占一份。请他办事，先谈价钱。',
+      uni: '#8c7a55', uni2: '#6d5e40', coat: '粤军 · 土黄' },
+    { id: 'yuyit', fac: 'yue', name: '余荫堂', post: '省财政厅长', unit: '广东省财政厅', age: 48,
+      note: '省里的钱袋子。请他吃一顿，胜过递三份呈文。',
+      uni: '#7d7462', uni2: '#5f584a', coat: '文官 · 灰布' },
+    { id: 'songhm', fac: 'xi', name: '宋怀民', post: '西北军旧部师长', unit: '西北军暂编第九师', age: 50,
+      note: '破棉袄，硬骨头。见了南京来的官，先沉默半分钟。',
+      uni: '#7a6a52', uni2: '#5a4d3a', coat: '西北军 · 旧灰' },
+    { id: 'hanlb', fac: 'xi', name: '韩立本', post: '西北军军需处长', unit: '西北军暂编第九师军需处', age: 45,
+      note: '从伙夫起来的军需官，欠饷的账他记得比谁都清。',
+      uni: '#6a6350', uni2: '#4f4a3b', coat: '西北军 · 土灰' }
+  ];
+
   var FACTIONS = [
     { id: 'zy', n: '中央系', d: '黄埔与CC，钱粮最足，眼里也最容不得沙子' },
     { id: 'gui', n: '桂系', d: '能打能算，中央的钱要过他们的手' },
@@ -1555,7 +1584,17 @@ body.intro-mode main{padding:6px 0 40px}
   ];
   function facOf(id) { for (var i = 0; i < FACTIONS.length; i++) if (FACTIONS[i].id === id) return FACTIONS[i]; return FACTIONS[0]; }
   function facName(id) { return facOf(id).n; }
-  function trustEff() { return clamp(S.trust + Math.round((S.fac[S.side] - 40) * 0.6), 0, 160); }
+  function personAtt(p) {
+    if (S.rel[p.id] == null) S.rel[p.id] = p.fac === S.side ? 56 : 34;
+    return S.rel[p.id];
+  }
+  function sidePeople() { return FAC_PEOPLE.filter(function (p) { return p.fac === S.side; }); }
+  function peopleBonus() {
+    var list = sidePeople(), sum = 0;
+    list.forEach(function (p) { sum += personAtt(p); });
+    return Math.round((sum / list.length - 50) / 8);
+  }
+  function trustEff() { return clamp(S.trust + Math.round((S.fac[S.side] - 40) * 0.6) + peopleBonus(), 0, 160); }
 
   var TODO_DEFS = [
     { id: 'qianxiang', tag: '军需', title: '欠饷风波',
@@ -2487,6 +2526,87 @@ body.intro-mode main{padding:6px 0 40px}
           S.rel.wife.love = clamp(S.rel.wife.love - 2, 0, 100);
           return { text: '你只说「容后再议」。媒人常来，营门口的人都认得她了。' };
         } }
+      ] },
+    { id: 'jiefang', tag: '接收', title: '接收大员', once: true,
+      cond: function (st) { return st.y >= 1945; },
+      body: '日本投降，各地敌产待接收。上头电报催得急：「就便接收，从速报部」。仓库里堆着机器、布匹、白糖。',
+      opts: [
+        { label: '抢收一批，先入库', note: '银元 +90 · 声望 -6 · 共方敌意 +', run: function () {
+          S.silver += 90; S.fame = clamp(S.fame - 6, 0, 100); S.contact = Math.max(0, S.contact - 8);
+          log('你连夜把敌产拉进了自己的库房。', true);
+          return { text: '三卡车东西拉进营里，登记簿上只写了「待查」。第二天，别的部队也在抢，谁也不干净。' };
+        } },
+        { label: '封存造册，一件不动', note: '信任 +5 · 银元 +10', run: function () {
+          S.trust = clamp(S.trust + 5, 0, 100); S.silver += 10; S.contact = clamp(S.contact + 2, -50, 50);
+          return { text: '你派了一个排看守仓库，造册一本送上去。上面批了两个字：「迂腐」。' };
+        } },
+        { label: '报请上级派人处置', note: '声望 +3 · 无银元', run: function () {
+          S.fame = clamp(S.fame + 3, 0, 100);
+          return { text: '你把烫手的东西递了上去。上面下来的人捞了一笔，回头夸你「懂事」。' };
+        } }
+      ] },
+    { id: 'jiaoqi', tag: '内战', title: '剿抚电令', once: true,
+      cond: function (st) { return st.y >= 1946 && st.y <= 1948; },
+      body: '徐州行辕来电：「该部即日开赴津浦线，协同进剿。」地图上标着对面几个县，那里有你的同乡、你的旧同学。',
+      opts: [
+        { label: '全力进剿', note: '战功 +8 · 兵员 -8% · 共方敌意 +', run: function () {
+          var loss = Math.max(6, Math.round(S.troops * 0.08));
+          S.troops = Math.max(10, S.troops - loss); S.merit += 8; S.contact = Math.max(-50, S.contact - 12);
+          S.flags.slap = true;
+          log('你带部队上了前线，一仗下来，减员 ' + loss + ' 人。', true);
+          return { text: '你按命令打了。阵地上对面喊话，喊的是你老家的口音。' };
+        } },
+        { label: '虚与委蛇，保存实力', note: '信任 -6 · 共方敌意 - · 兵员 -2%', run: function () {
+          var loss = Math.max(2, Math.round(S.troops * 0.02));
+          S.troops = Math.max(10, S.troops - loss); S.trust = clamp(S.trust - 6, 0, 100);
+          S.contact = clamp(S.contact + 8, -50, 50);
+          return { text: '你把部队摆在后面，炮往空地上打。上头来电催，你回电说「共军流窜」。' };
+        } },
+        { label: '暗通消息，网开一面', note: '共方接触 +16 · 军法风险', run: function () {
+          S.contact = clamp(S.contact + 16, -50, 50);
+          var bust = Math.random() < 0.3;
+          if (bust) {
+            S.trust = clamp(S.trust - 30, 0, 100); S.flags.suspected = true;
+            log('你放走的人被查了出来，军法处来人问话。', true);
+            return { hurt: true, text: '三天后，军法处的人来了。你在禁闭室里蹲了两夜，靠着老长官一句话才出来。从此有人盯着你。' };
+          }
+          log('你叫人给对面递了个信。', true);
+          return { text: '你把防线让开一个口子，枪朝天上放。对面的人连夜过去了，走前在路边留下一张字条：「记你一功。」' };
+        } }
+      ] },
+    { id: 'jueze', tag: '抉择', title: '民国三十八年', once: true,
+      cond: function (st) { return st.y >= 1948; },
+      body: '江这边是南下的百万大军，江那边是南京。报务员把三封信同时放到你桌上：一封催你死守，一封劝你起义，一封是旧同学私信，只写了四个字——「想想后路」。',
+      opts: [
+        { label: '死守阵地，等援军', note: '军令如山 · 生死未卜', run: function () {
+          S.path = 'hold'; S.flags.ev_jueze = true;
+          log('你回电：「职部坚守待命。」', true);
+          return { text: '你把最后一份命令签了字，让传令兵发出去。那一天江面上雾很大，对岸的炮声一直没有停。' };
+        } },
+        { label: '与对面谈判，保全官兵', note: '需共方接触 ≥ 10', run: function () {
+          if (S.contact < 10) {
+            S.path = 'hold';
+            return { text: '你派人去接头，那边没有回音。三天后，阵地被突破，你带着残部往南退。' };
+          }
+          S.path = 'qiyi'; S.flags.ev_jueze = true;
+          log('你派人和对面接上了头。', true);
+          return { text: '谈判在江边一间祠堂里进行。对面只提三条：部队不散、官兵不杀、你本人既往不咎。你签了字。' };
+        } },
+        { label: '率部起义，连夜过江', note: '自择其路 · 旧长官记恨', run: function () {
+          S.path = 'qiyi'; S.flags.ev_jueze = true; S.flags.uprising = true;
+          log('你率部起义，全城没有开一枪。', true);
+          return { text: '你把营以上军官召到一处，说了半个钟头。没有人反对，也没有人鼓掌。天快亮的时候，你带着队伍过了江。' };
+        } },
+        { label: '南撤，把部队带上船', note: '银元 -60 · 保存本钱', run: function () {
+          S.path = 'south'; S.flags.ev_jueze = true; S.silver = Math.max(0, S.silver - 60);
+          log('你带部队往南走，路上丢了一半人。', true);
+          return { text: '船不够，你让眷属和老兵先上。码头上挤了三天三夜，回头看看，身后的城已经换了旗。' };
+        } },
+        { label: '解甲归田，不带一兵', note: '弃官 · 声望 -10', run: function () {
+          S.path = 'neutral'; S.flags.ev_jueze = true; S.fame = clamp(S.fame - 10, 0, 100);
+          log('你把印信和枪都交了，一个人回了老家。', true);
+          return { text: '你把官印装进木匣，连同花名册一并上交。走出营门时，哨兵向你敬了最后一个礼。' };
+        } }
       ] }
   ];
   var TODO_BY_ID = {};
@@ -2505,12 +2625,13 @@ body.intro-mode main{padding:6px 0 40px}
       var weighted = [];
       pool.forEach(function (d) {
         var w = 2;
-        var LATE = { caijun: 1, suohui: 1, paixi: 1, zhengbian: 1, huabian: 1, junfa2: 1, tongzhi: 1, zhandui: 1 };
+        var LATE = { caijun: 1, suohui: 1, paixi: 1, zhengbian: 1, huabian: 1, junfa2: 1, tongzhi: 1, zhandui: 1, jiefang: 1, jiaoqi: 1, jueze: 1 };
         var EARLY = { shangtuan: 1, tufei: 1, tongxue: 1, junyi: 1, linbu: 1, nvjia: 1 };
         if (LATE[d.id]) w = 5;
         if (EARLY[d.id] && S.y >= 1927) w = 1;
         if (EARLY[d.id] && S.y >= 1931) w = 0;
         if (d.once && S.flags['ev_' + d.id]) w = 0;
+        if (d.id === 'jueze' && S.y >= 1948) w = 9;
         if (d.cond && !d.cond(S)) w = 0;
         if (d.id === 'qianxiang' && S.flags.owe) w = 6;
         if (d.id === 'bingbian' && S.morale < 50) w = 6;
@@ -2938,7 +3059,34 @@ body.intro-mode main{padding:6px 0 40px}
     var sm = S.scoreMul || 1;
     var grade = up ? '甲' : score >= 1100 * sm ? '甲' : score >= 640 * sm ? '乙' : '丙';
     var title, text;
-    if (up) {
+    if (S.path === 'qiyi') {
+      title = '过了江的人';
+      text = '民国三十八年，你带着部队过了江。整编、学习、换装、换番号，你成了新军队里的一名军官，也有人在背后叫你「起义将领」。' +
+        '往后几十年，你很少提那三年半在旧军队里的日子，只在喝多了的时候说一句：那天夜里，全营没有一个人开枪。';
+      grade = '甲';
+    } else if (S.path === 'south') {
+      title = '渡海';
+      text = '民国三十八年，你带着残部到了海边，又上了船。船开出去的时候，岸上的灯一盏一盏灭了。' +
+        '后来你在一座岛上练兵、种菜、老去，报上偶尔登你的名字，前面都带着「前」字。';
+      grade = S.rank >= 7 ? '乙' : '丙';
+    } else if (S.path === 'neutral') {
+      title = '解甲';
+      text = '民国三十八年，你把印信和枪都交了，一个人回了老家。土改、合作化、审查，你都经过，档案上写着「旧军官，无血债」。' +
+        '你活到很老，儿孙只知道你当过兵，不知道你当过什么官。';
+      grade = '乙';
+    } else if (S.path === 'hold') {
+      if (S.stats.wins >= 4 && S.troops > 200) {
+        title = '守到最后';
+        text = '民国三十八年，你守到了最后。阵地丢了又夺回来，部队打光了大半，最后你带着几十个人突围出去。' +
+          '后来有人说你是忠臣，也有人说你不识时务。你自己只记得那些没有回来的名字。';
+        grade = '乙';
+      } else {
+        title = '城破';
+        text = '民国三十八年，城破的那天早上，你把军装脱下来，换了一身长衫。俘虏营里待了半年，审查、登记、遣返。' +
+          '你回了老家，从此不再提当年的事。';
+        grade = '丙';
+      }
+    } else if (up) {
       title = '另起一行';
       text = '民国三十八年，你带着部队走了一条没人想到的路。' +
         '后来有人说你是识时务，有人说你对不起旧长官，你自己很少提起。' +
@@ -3148,6 +3296,9 @@ body.intro-mode main{padding:6px 0 40px}
       case 'endingLog': openLogSheet(); break;
       case 'disclaimer': openDisclaimer(); break;
       case 'facsheet': openFaction(); break;
+      case 'person': openPerson(btn.dataset.arg); break;
+      case 'visitp': meetPerson(btn.dataset.arg, 0); break;
+      case 'banquetp': meetPerson(btn.dataset.arg, 1); break;
       case 'baima': baimaTo(a); break;
       case 'switchside': switchSide(a); break;
       case 'close': closeSheet(); break;
@@ -3180,6 +3331,12 @@ body.intro-mode main{padding:6px 0 40px}
         '<span class="fv">' + Math.round(v) + '</span></div>' +
         '<div class="fbar"><i style="width:' + clamp(v, 0, 100) + '%"></i></div>' +
         '<div class="fd">' + f.d + '</div>' +
+        '<div class="fpeople">' + FAC_PEOPLE.filter(function (p) { return p.fac === f.id; }).map(function (p) {
+          var att = personAtt(p);
+          return '<button class="fperson" data-cmd="person" data-arg="' + p.id + '">' +
+            '<b>' + p.name + '</b><span>' + p.post + ' · ' + p.unit + '</span>' +
+            '<i><em style="width:' + clamp(att, 0, 100) + '%"></em></i><u>' + Math.round(att) + '</u></button>';
+        }).join('') + '</div>' +
         '<div class="fbtns">' +
         '<button class="sbtn" data-cmd="baima" data-arg="' + f.id + '"' + (S.ap < 1 || S.silver < 12 ? ' disabled' : '') + '>走动 · 1 行动 · 12 元</button>' +
         (mine ? '' : '<button class="sbtn red" data-cmd="switchside" data-arg="' + f.id + '"' + (S.ap < 1 || S.silver < 26 ? ' disabled' : '') + '>改换门庭 · 1 行动 · 26 元</button>') +
@@ -3188,6 +3345,48 @@ body.intro-mode main{padding:6px 0 40px}
     h += '</div>' +
       '<p class="fine">走动：本派 +6，他派 +3，声望 +1。改换门庭：转投该派，声望 -5，该派 +10，旧派记恨（-8）。</p>';
     sheet(h);
+  }
+
+  function openPerson(id) {
+    var p = null;
+    FAC_PEOPLE.forEach(function (x) { if (x.id === id) p = x; });
+    if (!p) return;
+    var att = personAtt(p);
+    var mine = p.fac === S.side;
+    var h = '<h3>' + p.name + '<button class="x" data-cmd="close">✕</button></h3>' +
+      '<p class="sub">' + facName(p.fac) + ' · ' + p.post + ' · 年 ' + p.age + '</p>' +
+      '<p class="sub">部队番号 · ' + p.unit + '</p>';
+    h += '<div class="oc">' +
+      '<div class="oport" style="width:96px">' + portrait(p) +
+      '<div class="ocap">' + p.coat + '</div></div>' +
+      '<div class="ok">' +
+      '<div class="pname"><b>' + p.name + '</b><span class="tag">' + (mine ? '本派' : facName(p.fac)) + '</span></div>' +
+      '<p class="onote">' + p.note + '</p></div></div>';
+    h += '<div class="attrow"><span>对你的态度</span><div class="meter"><s><i style="width:' + att + '%"></i></s><b>' +
+      Math.round(att) + ' / 100</b></div></div>';
+    h += '<div class="fbtns" style="margin-top:10px">' +
+      '<button class="sbtn" data-cmd="visitp" data-arg="' + id + '"' + (S.ap < 1 || S.silver < 8 ? ' disabled' : '') + '>投帖 · 1 行动 · 8 元</button>' +
+      '<button class="sbtn red" data-cmd="banquetp" data-arg="' + id + '"' + (S.ap < 1 || S.silver < 26 ? ' disabled' : '') + '>宴请 · 1 行动 · 26 元</button>' +
+      '</div>';
+    h += '<p class="fine">投帖：此人态度 +6，其派 +2。宴请：态度 +12，其派 +4，声望 +1。态度高的人会在晋升时替你说一句。</p>';
+    sheet(h);
+  }
+
+  function meetPerson(id, big) {
+    var p = null;
+    FAC_PEOPLE.forEach(function (x) { if (x.id === id) p = x; });
+    if (!p) return;
+    var cost = big ? 26 : 8;
+    if (S.ap < 1) { toast('行动力已尽'); return; }
+    if (S.silver < cost) { toast('银元不足'); return; }
+    S.ap -= 1; S.silver -= cost;
+    S.rel[p.id] = clamp(personAtt(p) + (big ? 12 : 6), 0, 100);
+    S.fac[p.fac] = clamp((S.fac[p.fac] || 0) + (big ? 4 : 2), 0, 100);
+    if (big) S.fame = clamp(S.fame + 1, 0, 100);
+    log(big ? ('你请' + p.name + '吃了顿饭，酒过三巡，话才说透。')
+            : ('你把名帖递到' + p.name + '门上，等了半个钟头才见着人。'));
+    closeSheet(); saveLocal(); render();
+    toast(big ? (p.name + ' 态度 +12') : (p.name + ' 态度 +6'));
   }
 
   function baimaTo(id) {
