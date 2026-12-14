@@ -764,6 +764,19 @@ body.intro-mode main{padding:6px 0 40px}
   .eqgrid b{font-size:12.5px}
 }
 
+
+/* 背景音乐开关 */
+.chip.bgm{padding:0 9px;justify-content:center;font-family:var(--song);font-size:15px;line-height:1;color:#d9d2bd;cursor:pointer}
+.chip.bgm:hover{background:rgba(255,250,238,.13);border-color:rgba(239,217,180,.6)}
+.chip.bgm.off{color:rgba(217,210,189,.35);text-decoration:line-through}
+.imt{margin-top:12px;padding:5px 10px;font-family:var(--song);font-size:11.5px;letter-spacing:1px;
+  color:#7c7263;background:transparent;border:1px solid var(--line2);cursor:pointer}
+.imt:hover{color:var(--red);border-color:var(--red)}
+.imt.off{color:#a89577;text-decoration:line-through}
+@media (max-width:430px){
+  .chip.bgm{padding:0 6px;font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -1146,6 +1159,7 @@ body.intro-mode main{padding:6px 0 40px}
       '<div class="metarow">' +
       '<div class="chip"><span><b>' + S.y + '</b><span class="sm">民国' + gz() + '年 · 第' + Math.max(1, S.y - 1925) + '年</span></span></div>' +
       '<div class="chip ap"><span><b>' + S.ap + ' / ' + apMax() + '</b><span class="sm">行动力</span></span></div>' +
+      '<button class="chip bgm' + (Bgm.isOn() ? '' : ' off') + '" data-cmd="bgm" title="背景音乐 开/关"><span class="ic-bgm">♪</span></button>' +
       '<button class="chip save" data-cmd="save" title="存于本机浏览器（Ctrl+S 亦可）"><span class="ic-save">▣</span><span>存档</span></button>' +
       '<button class="chip pending" data-cmd="todos"><span>推进</span><span class="cnt">' + pend + '</span><span>条</span></button>' +
       '</div>';
@@ -3335,6 +3349,8 @@ body.intro-mode main{padding:6px 0 40px}
         '</div>';
     }
 
+    h += '<button class="imt' + (Bgm.isOn() ? '' : ' off') + '" data-cmd="bgm">♪ 背景音乐：' + (Bgm.isOn() ? '开' : '关') + '</button>';
+
     h += '</div>' +
 
       '<div class="idis"><b>免责声明</b><p>本作是架空历史的文字养成小游戏。人物、番号、军装、战役均系虚构或改造，只为取那个时代的气味，不作史实依据，也不含任何现实立场。</p>' +
@@ -3447,6 +3463,7 @@ body.intro-mode main{padding:6px 0 40px}
       }
       case 'diff': S.nameDraft = draftName(); S.diff = el.getAttribute('data-arg'); render(); break;
       case 'randname': S.nameDraft = randName(); render(); break;
+      case 'bgm': Bgm.toggle(); renderNav(); render(); break;
       case 'save': saveLocal(); toast('已存档'); break;
       case 'load': if (loadLocal()) { closeSheet(); render(); toast('读档成功'); } else toast('暂无存档'); break;
       case 'reset': confirmReset(); break;
@@ -3478,6 +3495,7 @@ body.intro-mode main{padding:6px 0 40px}
       startGame(typed, S.diff, S.cust); renderNav(); render();
     }
   });
+  document.addEventListener('pointerdown', function () { Bgm.kick(); });
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'iname') { S.nameDraft = e.target.value; return; }
     var k = e.target && e.target.getAttribute && e.target.getAttribute('data-cust');
@@ -3620,6 +3638,89 @@ body.intro-mode main{padding:6px 0 40px}
       '<button class="btn ghost" style="flex:1" data-cmd="close">再想想</button></div>');
   }
 
+  /* ================= 背景音乐：Web Audio 合成，无外部文件 ================= */
+  var Bgm = (function () {
+    var AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+    var ac = null, master = null, timer = null, on = true, running = false, nextT = 0, step = 0;
+    var SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3]; // 宫 商 角 徵 羽（D 五声）
+    var BASE = 146.83; // D3
+    function readPref() { try { return localStorage.getItem('mgft_bgm') !== '0'; } catch (e) { return true; } }
+    function writePref() { try { localStorage.setItem('mgft_bgm', on ? '1' : '0'); } catch (e) {} }
+    on = readPref();
+    function freq(i, bass) {
+      var k = ((i % 5) + 5) % 5, oct = Math.floor(i / 5);
+      var f = BASE * SCALE[k] * Math.pow(2, oct);
+      return bass ? f / 2 : f;
+    }
+    function pluck(t, f, vol, dur) {
+      if (!ac || !master) return;
+      var o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      o2.type = 'sine'; o2.frequency.value = f * 2;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.exponentialRampToValueAtTime(vol * 0.22, t + 0.01);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.5);
+      o.connect(g); o2.connect(g2); g.connect(master); g2.connect(master);
+      o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+    }
+    function pad(t) {
+      if (!ac || !master) return;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = BASE / 2;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.035, t + 2);
+      g.gain.linearRampToValueAtTime(0.0001, t + 8);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 8.2);
+    }
+    function schedule() {
+      if (!ac || !running || !master) return;
+      var now = ac.currentTime;
+      if (nextT < now) nextT = now + 0.1;
+      while (nextT < now + 0.8) {
+        step += 1;
+        if (step % 16 === 1) pad(nextT);
+        if (Math.random() < 0.65) {
+          var idx = 2 + Math.floor(Math.random() * 7);
+          var dur = 1.1 + Math.random() * 1.4;
+          pluck(nextT, freq(idx), 0.05 + Math.random() * 0.02, dur);
+        }
+        if (step % 4 === 0) pluck(nextT, freq(0, true), 0.05, 2.6);
+        nextT += 0.52 + Math.random() * 0.36;
+      }
+    }
+    function start() {
+      if (!AC || !on) return;
+      try {
+        if (!ac) ac = new AC();
+        if (ac.state === 'suspended' && ac.resume) ac.resume();
+        if (!master) { master = ac.createGain(); master.gain.value = 0.55; master.connect(ac.destination); }
+        if (running) return;
+        running = true;
+        nextT = ac.currentTime + 0.15;
+        timer = setInterval(schedule, 180);
+        schedule();
+      } catch (e) { running = false; }
+    }
+    function stop() {
+      running = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      if (master) {
+        var m = master;
+        try { m.gain.setTargetAtTime(0.0001, ac.currentTime, 0.06); } catch (e) {}
+        setTimeout(function () { try { m.disconnect(); } catch (e) {} }, 500);
+        master = null;
+      }
+    }
+    return {
+      isOn: function () { return on; },
+      kick: function () { if (on && !running) start(); else if (on && ac && ac.state === 'suspended' && ac.resume) { try { ac.resume(); } catch (e) {} } },
+      toggle: function () { on = !on; writePref(); if (on) start(); else stop(); return on; }
+    };
+  })();
+
   /* ================= 启动 ================= */
   function boot() {
     if (!loadLocal()) {
@@ -3698,7 +3799,7 @@ body.intro-mode main{padding:6px 0 40px}
     TODO_DEFS: TODO_DEFS, BATTLES: BATTLES, RANKS: RANKS, POSTS: POSTS,
     closeSheet: closeSheet, saveLocal: saveLocal, loadLocal: loadLocal,
     hasSave: hasSave, avgLoy: avgLoy, battleStrength: battleStrength,
-    freshOfficers: freshOfficers, unitEquip: unitEquip
+    freshOfficers: freshOfficers, unitEquip: unitEquip, Bgm: Bgm
   };
 })();
 
