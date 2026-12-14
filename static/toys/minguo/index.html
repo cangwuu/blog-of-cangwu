@@ -748,6 +748,22 @@ body.intro-mode main{padding:6px 0 40px}
   .intro{max-width:1360px}
 }
 
+/* 本部家底：帅帐一行 / 编制页六格 */
+.eqrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;padding-top:9px;border-top:1px dashed #e0d7c2;
+  font-family:var(--song);font-size:11px;color:#7a7264;letter-spacing:.5px}
+.eqrow span{white-space:nowrap}
+.eqrow b{color:#262b22;font-size:12.5px;font-weight:600;margin-right:2px}
+.eqgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border:1px solid #e7dfcb;background:#e7dfcb}
+.eqgrid>div{background:#fbf7ea;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.eqgrid span{font-family:var(--song);font-size:10px;color:#8a8172;letter-spacing:1px}
+.eqgrid b{font-family:var(--song);font-size:14px;color:#262b22;font-weight:600}
+@media (max-width:430px){
+  .eqrow{gap:3px 10px;font-size:10px}
+  .eqrow b{font-size:11.5px}
+  .eqgrid>div{padding:6px 8px}
+  .eqgrid b{font-size:12.5px}
+}
+
 </style>
 </head>
 <body>
@@ -863,39 +879,63 @@ body.intro-mode main{padding:6px 0 40px}
   var DIFF_ORDER = ['easy', 'normal', 'medium', 'hard', 'hell', 'custom'];
   var NAME_XING = '赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜';
   var NAME_MING = ['得胜', '振邦', '守拙', '砚秋', '秉文', '长庚', '守正', '伯言', '子安', '慕远', '维桢', '载阳'];
+  var OFF_XING = '赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜谢邹柏窦章苏潘葛范彭郎鲁韦马苗方俞任袁柳唐费薛雷贺倪汤罗毕郝安常傅齐康伍余顾孟黄萧尹'.split('');
+  var OFF_MING_M = ['子烈', '铁山', '文彬', '金标', '少卿', '慕白', '振堂', '伯衡', '绍庭', '步青', '铁生', '树声', '明远', '宗元', '守义', '怀安', '连城', '德昌', '瑞亭', '占魁', '耀庭', '立本', '长河', '云峰', '启元', '春生', '锦堂', '耀宗', '景行', '仲达', '伯阳', '叔平', '季常', '允中', '廷玉', '子澄'];
+  var OFF_MING_F = ['玉琴', '淑贞', '静宜', '文淑', '素贞', '秀兰', '慧敏', '婉如', '佩兰', '静娴', '韵秋', '秀英', '蕴之', '若兰'];
 
   /* ================= 人物 ================= */
+  function officerName(fem, used) {
+    var pool = fem ? OFF_MING_F : OFF_MING_M, n, tries = 0;
+    do { n = pick(OFF_XING) + pick(pool); tries++; } while (used[n] && tries < 60);
+    used[n] = 1;
+    return n;
+  }
+
+  // 每局随机生成初始下属：姓名、年龄、忠诚、才能都有浮动
   function freshOfficers() {
-    return [
-      { id: 'zhao', name: '赵子烈', age: 28, fem: false, faction: '心腹嫡系（核心班底）', ft: 'core', loy: 88, skill: 72, post: 'fuguan', gd: 3, merit: 0,
+    var used = {};
+    if (S && S.name) used[S.name] = 1;
+    var tpl = [
+      { id: 'zhao', fem: false, age: 28, faction: '心腹嫡系（核心班底）', ft: 'core', loy: 88, skill: 72, post: 'fuguan', gd: 3,
         coat: '廿五年式 · 土黄', uni: '#8d7a4e', uni2: '#6f5f3c',
         note: '沉稳敢战，枪法精准，贴身防务警惕极高',
         hist: ['1926年1月 随长官赴任国民革命军陆军第七十四军第五十八师第一七二团第一营第三连第一排，以心腹嫡系身份入幕听用。'] },
-      { id: 'zhou', name: '周铁山', age: 34, fem: false, faction: '行伍旧部', ft: 'local', loy: 76, skill: 58, post: 'paidui', gd: 3, merit: 0,
+      { id: 'zhou', fem: false, age: 34, faction: '行伍旧部', ft: 'local', loy: 76, skill: 58, post: 'paidui', gd: 3,
         coat: '廿五年式 · 灰布 · 老行伍', uni: '#7d766a', uni2: '#5f594e',
         note: '打了十年仗，兵都服他；认死理，见不得克扣',
         hist: ['1916年 入湘军当兵，历排、连、营诸役。', '1925年 随部改编，编入第一七二团。'] },
-      { id: 'wang', name: '王文彬', age: 26, fem: false, faction: '黄埔四期（中央系）', ft: 'hs', loy: 61, skill: 84, post: 'fuli', gd: 3, merit: 0,
+      { id: 'wang', fem: false, age: 26, faction: '黄埔四期（中央系）', ft: 'hs', loy: 61, skill: 84, post: 'fuli', gd: 3,
         coat: '黄埔装束 · 灰蓝', uni: '#4d5f6b', uni2: '#3a4a54',
         note: '操典烂熟，眼高于顶；不服资历，只服本事',
         hist: ['1926年1月 黄埔四期步科毕业，分发本团见习。'] },
-      { id: 'he', name: '何金标', age: 46, fem: false, faction: '军需旧人', ft: 'civ', loy: 54, skill: 66, post: 'junxu', gd: 2, merit: 0,
+      { id: 'he', fem: false, age: 46, faction: '军需旧人', ft: 'civ', loy: 54, skill: 66, post: 'junxu', gd: 2,
         coat: '长衫外加军褂 · 不伦不类', uni: '#5c5445', uni2: '#453f34',
         note: '算盘打得比枪准，账面上从不吃亏',
         hist: ['1919年 在湖北督军署当差，管过军需。', '1925年 经同乡引荐入本团充军需。'] },
-      { id: 'sun', name: '孙玉琴', age: 30, fem: true, faction: '文案', ft: 'civ', loy: 81, skill: 71, post: 'wenshu', gd: 2, merit: 0,
+      { id: 'sun', fem: true, age: 30, faction: '文案', ft: 'civ', loy: 81, skill: 71, post: 'wenshu', gd: 2,
         coat: '阴丹士林旗袍 · 外罩军大衣', uni: '#54687a', uni2: '#3f4f5d',
         note: '字迹清峻，账目过目不忘；话少，眼睛毒',
         hist: ['1921年 女子师范毕业，任小学教员。', '1926年2月 入营办理文书。'] },
-      { id: 'wu', name: '吴少卿', age: 32, fem: false, faction: '行伍旧部', ft: 'local', loy: 84, skill: 62, post: 'jingwei', gd: 3, merit: 0,
+      { id: 'wu', fem: false, age: 32, faction: '行伍旧部', ft: 'local', loy: 84, skill: 62, post: 'jingwei', gd: 3,
         coat: '廿五年式 · 土黄 · 卫兵装', uni: '#877a55', uni2: '#695f42',
         note: '沉默寡言，枪不离身；夜里三步一回头',
         hist: ['1919年 在保定当巡警。', '1924年 投军，历警卫、传令诸职。'] },
-      { id: 'li', name: '李慕白', age: 24, fem: false, faction: '黄埔六期', ft: 'hs', loy: 69, skill: 88, post: 'fuli', gd: 2, merit: 0,
+      { id: 'li', fem: false, age: 24, faction: '黄埔六期', ft: 'hs', loy: 69, skill: 88, post: 'fuli', gd: 2,
         coat: '学生装外罩军衣', uni: '#6d6a5c', uni2: '#545246',
         note: '地图作业极漂亮，真枪没见过几回',
         hist: ['1925年 入黄埔六期，未及毕业即随军北伐。'] }
     ];
+    return tpl.map(function (t) {
+      var nm = officerName(t.fem, used);
+      var age = clamp(t.age + ri(-4, 4), 21, 52);
+      var loy = clamp(t.loy + ri(-10, 8), 38, 95);
+      var skill = clamp(t.skill + ri(-7, 7), 40, 93);
+      return {
+        id: t.id, name: nm, age: age, fem: t.fem, faction: t.faction, ft: t.ft,
+        loy: loy, skill: skill, post: t.post, gd: t.gd, merit: 0,
+        coat: t.coat, uni: t.uni, uni2: t.uni2, note: t.note, hist: t.hist
+      };
+    });
   }
 
   /* ================= 状态 ================= */
@@ -1135,7 +1175,7 @@ body.intro-mode main{padding:6px 0 40px}
       bar('训练', S.train, 100, 'train') +
       bar('上峰信任', S.trust, 100, 'trust') +
       bar('声望', S.fame, 100, 'fame') +
-      '</div>' + facRow() +
+      '</div>' + facRow() + equipRow() +
       '</div></div>';
 
     // 行动
@@ -1195,7 +1235,16 @@ body.intro-mode main{padding:6px 0 40px}
       '<div class="bars">' + bar('训练', S.train, 100, 'train') + bar('士气', S.morale, 100, 'moral') + '</div>' +
       '<div class="hr"></div><div class="prose" style="font-size:12px">' +
       '<p>上级 ' + supOf(r) + '</p>' +
-      '<p>本部欠饷 <b>' + (S.flags.owe || 0) + '</b> 年　军械成色 <b>' + Math.round(S.train) + '</b> 成</p>' +
+      '<p>本部欠饷 <b>' + (S.flags.owe || 0) + '</b> 年　军械成色 <b>' + Math.round(S.train) + '</b> 成　战力估值 <b>' + Math.round(battleStrength()) + '</b></p>' +
+      '</div>' +
+      '<div class="hr"></div><div class="eqgrid">' +
+      (function () { var e = unitEquip(); return '' +
+        '<div><span>步枪</span><b>' + e.rifle + ' 支</b></div>' +
+        '<div><span>机枪</span><b>' + e.mg + ' 挺</b></div>' +
+        '<div><span>迫击炮</span><b>' + e.mortar + ' 门</b></div>' +
+        '<div><span>山野炮</span><b>' + e.gun + ' 门</b></div>' +
+        '<div><span>军械成色</span><b>' + e.cond + ' 成</b></div>' +
+        '<div><span>实有/满编</span><b>' + Math.round(S.troops) + ' / ' + r.cap + '</b></div>'; })() +
       '</div></div></div>';
 
     h += '<div class="sec"><div class="sechead"><h2>铨叙</h2><span class="sub">军政部 · 存根备查</span><span class="right">第 ' + (S.y - 1911) + ' 年</span></div>' + chuanxuCard() + '</div>';
@@ -1429,6 +1478,7 @@ body.intro-mode main{padding:6px 0 40px}
       '<p><b>晋升</b> 战功、上峰信任、声望三者达标，月底自会转来委任状。</p>' +
       '<p><b>派系</b> 中央、桂、粤、西北四系各有强弱。本派强的，补给早到、晋升顺畅；走动与改换门庭都要花一个行动力，旧派会记恨。</p>' +
       '<p><b>心腹</b> 军需、军械、文书、警卫四职皆要害。忠诚低者掌钱掌枪，迟早出事；忠诚高者安插上去，月月有进项。</p>' +
+      '<p><b>家底</b> 帅帐卡底与编制页列出本部现有兵员、步枪、机枪、迫击炮、山野炮与战力估值；装备随满编标准、实有兵员和军械成色浮动。</p>' +
       '<p><b>战事</b> 从武昌到江防，十八场仗按年出现。强攻、侧击、固守、避战各有利弊，战功够了才谈得上编制与官阶。</p>' +
       '<p><b>年代</b> 一九三一到一九四五，年代事件逐年压上门：九一八、长城、淞沪、台儿庄、长沙、远征、豫湘桂、受降。选哪条，都记在你的账上。</p>' +
       '<p><b>抉择</b> 民国三十八年有三封信同时到桌上：死守、起义、南撤、解甲。走哪条，结局就换一副面孔。</p>' +
@@ -2894,6 +2944,32 @@ body.intro-mode main{padding:6px 0 40px}
   }
 
   /* ================= 战事逻辑 ================= */
+  // 现有家底：按满编配属标准 × 实有兵员比 × 军械成色估算
+  function unitEquip() {
+    var r = rankObj();
+    var ratio = clamp(S.troops / r.cap, 0, 1.25);
+    var q = 0.55 + clamp(S.train, 0, 100) / 150;
+    function n(base) { return Math.round(Math.max(base, 1) * ratio * q); }
+    return {
+      rifle: n(r.cap * 1.1),
+      mg: n(Math.max(1, Math.round(r.cap / 22))),
+      mortar: n(Math.max(1, Math.round(r.cap / 90))),
+      gun: n(Math.max(1, Math.round(r.cap / 420))),
+      cond: Math.round(S.train)
+    };
+  }
+  function equipRow() {
+    var e = unitEquip();
+    return '<div class="eqrow">' +
+      '<span><b>' + Math.round(S.troops) + '</b> 兵</span>' +
+      '<span><b>' + e.rifle + '</b> 步枪</span>' +
+      '<span><b>' + e.mg + '</b> 机枪</span>' +
+      '<span><b>' + e.mortar + '</b> 迫击炮</span>' +
+      '<span><b>' + e.gun + '</b> 山野炮</span>' +
+      '<span><b>' + Math.round(battleStrength()) + '</b> 战力</span>' +
+      '</div>';
+  }
+
   function battleStrength() {
     var cmd = bestCommander();
     return S.troops * (0.5 + S.train / 160) * (0.55 + S.morale / 150) * (1 + cmd / 300);
@@ -3232,6 +3308,7 @@ body.intro-mode main{padding:6px 0 40px}
     var cur = S.diff || 'normal';
     var d = DIFFS[cur] || DIFFS.normal;
     var nm = S.nameDraft || S.name || '';
+    if (!nm) { nm = randName(); S.nameDraft = nm; }
     var h = '<div class="intro">' +
       '<div class="itop"><div class="iseal">烽</div>' +
       '<h1>民国烽途</h1><div class="isub">MINGUO FENGTU · 一九二六</div>' +
@@ -3239,7 +3316,7 @@ body.intro-mode main{padding:6px 0 40px}
 
       '<div class="isetup">' +
       '<label class="ilb">姓名</label>' +
-      '<div class="irow"><input id="iname" class="inp" maxlength="6" placeholder="' + randName() + '" value="' + escHtml(nm) + '">' +
+      '<div class="irow"><input id="iname" class="inp" maxlength="6" autocomplete="off" placeholder="输入姓名（最多六字）" value="' + escHtml(nm) + '">' +
       '<button class="irand" data-cmd="randname">换一个</button></div>' +
 
       '<label class="ilb">难度</label>' +
@@ -3363,7 +3440,11 @@ body.intro-mode main{padding:6px 0 40px}
       case 'confirmEnd': closeSheet(); doEndMonth(); break;
       case 'home': homeAct(a); break;
       case 'sub': var p = a.split(':'); S.sub[p[0]] = p[1]; render(); break;
-      case 'start': startGame(S.nameDraft, S.diff, S.cust); renderNav(); render(); break;
+      case 'start': {
+        var typed = String(draftName() || '').trim().slice(0, 6);
+        if (typed) S.nameDraft = typed;
+        startGame(typed || S.nameDraft, S.diff, S.cust); renderNav(); render(); break;
+      }
       case 'diff': S.nameDraft = draftName(); S.diff = el.getAttribute('data-arg'); render(); break;
       case 'randname': S.nameDraft = randName(); render(); break;
       case 'save': saveLocal(); toast('已存档'); break;
@@ -3387,6 +3468,16 @@ body.intro-mode main{padding:6px 0 40px}
     var el = document.getElementById('iname');
     return el ? el.value : (S.nameDraft || '');
   }
+  document.addEventListener('compositionend', function (e) {
+    if (e.target && e.target.id === 'iname') S.nameDraft = e.target.value;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'iname' && S && !S.started) {
+      var typed = String(e.target.value || '').trim().slice(0, 6) || S.nameDraft;
+      S.nameDraft = typed;
+      startGame(typed, S.diff, S.cust); renderNav(); render();
+    }
+  });
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'iname') { S.nameDraft = e.target.value; return; }
     var k = e.target && e.target.getAttribute && e.target.getAttribute('data-cust');
@@ -3606,7 +3697,8 @@ body.intro-mode main{padding:6px 0 40px}
     homeAct: homeAct, go: go, render: render, makeEnding: makeEnding,
     TODO_DEFS: TODO_DEFS, BATTLES: BATTLES, RANKS: RANKS, POSTS: POSTS,
     closeSheet: closeSheet, saveLocal: saveLocal, loadLocal: loadLocal,
-    hasSave: hasSave, avgLoy: avgLoy, battleStrength: battleStrength
+    hasSave: hasSave, avgLoy: avgLoy, battleStrength: battleStrength,
+    freshOfficers: freshOfficers, unitEquip: unitEquip
   };
 })();
 
